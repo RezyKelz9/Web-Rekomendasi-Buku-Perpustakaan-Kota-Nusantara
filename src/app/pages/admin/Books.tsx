@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import {
   Plus, Pencil, Trash2, UploadCloud, X, Search,
-  BookOpen, Save, AlertTriangle, Loader2,
+  BookOpen, Save, AlertTriangle, Loader2, Star as StarIcon,
 } from "lucide-react";
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooksFromApi, fetchCategories, fetchShelves, createBook, updateBook, deleteBook } from "../../services/libraryApi";
 import { loanApi } from "../../services/loanApi";
+import { formatBookRating } from "../../utils/ratingUtils";
 
 const emptyBook: Omit<Book, "id"> = {
   title: "",
@@ -14,7 +15,7 @@ const emptyBook: Omit<Book, "id"> = {
   shelfId: "",
   shelfPosition: "",
   cover: "",
-  rating: 4.5,
+  rating: 0,
   year: new Date().getFullYear(),
   pages: 0,
   isbn: "",
@@ -101,21 +102,21 @@ function AdminBookCard({
           {book.author}
         </p>
 
-        {/* rating dots */}
-        <div className="flex items-center gap-1 pt-0.5">
+        {/* rating stars */}
+        <div className="flex items-center gap-0.5 pt-0.5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <span
+            <StarIcon
               key={i}
-              className="inline-block rounded-full"
-              style={{
-                width: 8,
-                height: 8,
-                backgroundColor: i < ratingFull ? "#3b82f6" : "#1e3a5f",
-                outline: i < ratingFull ? "1.5px solid #3b82f6" : "1.5px solid #1e3a5f",
-              }}
+              size={12}
+              strokeWidth={1.5}
+              className={
+                i < ratingFull
+                  ? "text-amber-400 fill-amber-400"
+                  : "text-slate-600"
+              }
             />
           ))}
-          <span className="text-slate-500 text-xs ml-1">{book.rating}</span>
+          <span className="text-slate-500 text-xs ml-1">{formatBookRating(book.rating)}</span>
         </div>
 
         {/* shelf info */}

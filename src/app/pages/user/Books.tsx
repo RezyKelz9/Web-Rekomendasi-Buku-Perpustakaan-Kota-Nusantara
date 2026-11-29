@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooks, fetchCategories, fetchShelves } from "../../services/libraryApi";
+import { formatBookRating, hasBookRating, NO_RATING_LABEL } from "../../utils/ratingUtils";
 
 /* ─── Icon map per category ─────────────────────────────────── */
 const categoryIconMap: Record<string, React.ElementType> = {
@@ -95,21 +96,21 @@ function BookCard({
           {book.author}
         </p>
 
-        {/* rating dots – like color swatches */}
-        <div className="flex items-center gap-1 pt-0.5">
+        {/* rating stars */}
+        <div className="flex items-center gap-0.5 pt-0.5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <span
+            <StarIcon
               key={i}
-              className="inline-block rounded-full"
-              style={{
-                width: 8,
-                height: 8,
-                backgroundColor: i < ratingFull ? "#0284c7" : "#e0f2fe",
-                outline: i < ratingFull ? "1.5px solid #0284c7" : "1.5px solid #bae6fd",
-              }}
+              size={12}
+              strokeWidth={1.5}
+              className={
+                i < ratingFull
+                  ? "text-amber-400 fill-amber-400"
+                  : "text-slate-200 fill-slate-200"
+              }
             />
           ))}
-          <span className="text-slate-400 text-xs ml-1">{book.rating}</span>
+          <span className="text-slate-400 text-xs ml-1">{formatBookRating(book.rating)}</span>
         </div>
 
         {/* shelf info – like price row */}
@@ -543,26 +544,24 @@ export function Books() {
                   {selectedBook.author}
                 </p>
 
-                {/* Rating dots */}
-                <div className="flex items-center gap-1.5 mt-3">
+                {/* Rating stars */}
+                <div className="flex items-center gap-1 mt-3">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <span
+                    <StarIcon
                       key={i}
-                      className="inline-block rounded-full"
-                      style={{
-                        width: 10,
-                        height: 10,
-                        backgroundColor:
-                          i < Math.round(selectedBook.rating) ? "#0284c7" : "#e0f2fe",
-                        outline:
-                          i < Math.round(selectedBook.rating)
-                            ? "1.5px solid #0284c7"
-                            : "1.5px solid #bae6fd",
-                      }}
+                      size={16}
+                      strokeWidth={1.5}
+                      className={
+                        i < Math.round(selectedBook.rating)
+                          ? "text-amber-400 fill-amber-400"
+                          : "text-slate-200 fill-slate-200"
+                      }
                     />
                   ))}
                   <span className="text-slate-400 text-xs ml-1">
-                    {selectedBook.rating} / 5.0
+                    {hasBookRating(selectedBook.rating)
+                      ? `${selectedBook.rating} / 5.0`
+                      : NO_RATING_LABEL}
                   </span>
                 </div>
 
