@@ -35,13 +35,18 @@ export function Register() {
     setSuccess("");
   };
 
+  const isDosen = /dosen|pengajar/i.test(form.jenisAnggota);
+  const isDosenEmailInvalid =
+    isDosen &&
+    form.email.trim() !== "" &&
+    !form.email.trim().toLowerCase().endsWith("@mercbuana.ac.id");
+
   const validate = () => {
     if (!form.namaLengkap.trim()) return "Nama Lengkap wajib diisi.";
     if (!form.email.trim()) return "Email wajib diisi.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return "Format email tidak valid.";
-    const isDosen = /dosen|pengajar/i.test(form.jenisAnggota);
     if (isDosen && !form.email.trim().toLowerCase().endsWith("@mercbuana.ac.id")) {
-      return "Pendaftar dosen/pengajar wajib memakai email @mercbuana.ac.id.";
+      return "Kamu tidak bisa memilih role dosen, karena tidak memenuhi syarat.";
     }
     if (!form.password) return "Password wajib diisi.";
     if (form.password.length < 6) return "Password minimal 6 karakter.";
@@ -208,6 +213,11 @@ export function Register() {
                   </select>
                   <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
+                {isDosenEmailInvalid && (
+                  <p className="text-rose-500 text-xs mt-1.5">
+                    Kamu tidak bisa memilih role dosen, karena tidak memenuhi syarat.
+                  </p>
+                )}
               </div>
 
               {/* Submit */}

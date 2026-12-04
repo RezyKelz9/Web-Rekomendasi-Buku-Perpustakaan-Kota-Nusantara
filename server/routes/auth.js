@@ -53,7 +53,7 @@ authRouter.post(
     }
     const jenisAnggota = String(data.jenisAnggota || "Umum");
     if (isDosenAccount(jenisAnggota) && !isDosenEmail(email)) {
-      return fail(res, `Pendaftar dosen/pengajar wajib memakai email ${DOSEN_EMAIL_DOMAIN}.`, 422);
+      return fail(res, `Kamu tidak bisa memilih role dosen, karena tidak memenuhi syarat (email wajib ${DOSEN_EMAIL_DOMAIN}).`, 422);
     }
 
     try {
