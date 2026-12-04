@@ -45,6 +45,8 @@ Restart API setelah ubah `.env`.
   (`useIdleLogout`, `src/app/services/sessionTimeout.ts`), lalu redirect ke
   `/login?expired=1`. Durasi diatur lewat `VITE_IDLE_TIMEOUT_MINUTES`; sesi
   admin tidak dibatasi.
+- Pendaftar dengan jenis anggota Dosen/Pengajar wajib memakai email
+  `@mercbuana.ac.id` (divalidasi di server `auth/register.php` dan form daftar).
 - Denda/durasi pinjam dihitung di server dari `library_settings` + `loan_rules`.
 - Sinkron konten lokal -> Neon hanya lewat `npm run db:sync:neon` (dry-run
   default, `--apply` untuk menulis). Tabel `users`, `loans`, `ratings`,

@@ -42,6 +42,17 @@ export function memberPrefix(jenisAnggota, role) {
   return "UMM";
 }
 
+export const DOSEN_EMAIL_DOMAIN = "@mercbuana.ac.id";
+
+export function isDosenAccount(jenisAnggota) {
+  const normalized = String(jenisAnggota || "").toLowerCase();
+  return normalized.includes("dosen") || normalized.includes("pengajar");
+}
+
+export function isDosenEmail(email) {
+  return String(email || "").trim().toLowerCase().endsWith(DOSEN_EMAIL_DOMAIN);
+}
+
 export async function generateMemberCode(client, jenisAnggota, role) {
   const prefix = memberPrefix(jenisAnggota, role);
   const result = await client.query(

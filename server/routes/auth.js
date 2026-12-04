@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { pool, withTransaction } from "../db.js";
 import { authenticate } from "../auth.js";
 import { asyncHandler, fail, handleDatabaseError, input, respond } from "../http.js";
-import { generateMemberCode, generateToken, publicUser } from "../helpers.js";
+import { DOSEN_EMAIL_DOMAIN, generateMemberCode, generateToken, isDosenAccount, isDosenEmail, publicUser } from "../helpers.js";
 
 export const authRouter = Router();
 
@@ -51,13 +51,16 @@ authRouter.post(
     if (!namaLengkap || !email || !password) {
       return fail(res, "Data pendaftaran belum lengkap.", 422);
     }
+    const jenisAnggota = String(data.jenisAnggota || "Umum");
+    if (isDosenAccount(jenisAnggota) && !isDosenEmail(email)) {
+      return fail(res, `Pendaftar dosen/pengajar wajib memakai email ${DOSEN_EMAIL_DOMAIN}.`, 422);
+    }
 
     try {
       const user = await withTransaction(async (client) => {
         const exists = await client.query("SELECT id FROM users WHERE email = $1", [email]);
         if (exists.rowCount > 0) throw Object.assign(new Error("Email sudah terdaftar."), { status: 409, code: "EMAIL_EXISTS" });
 
-        const jenisAnggota = String(data.jenisAnggota || "Umum");
         const membershipType = String(data.membershipType || "Umum");
         const passwordHash = await bcrypt.hash(password, 10);
         const inserted = await client.query(

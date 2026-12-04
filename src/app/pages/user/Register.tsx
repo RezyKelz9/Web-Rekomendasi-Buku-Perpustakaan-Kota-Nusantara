@@ -39,6 +39,10 @@ export function Register() {
     if (!form.namaLengkap.trim()) return "Nama Lengkap wajib diisi.";
     if (!form.email.trim()) return "Email wajib diisi.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return "Format email tidak valid.";
+    const isDosen = /dosen|pengajar/i.test(form.jenisAnggota);
+    if (isDosen && !form.email.trim().toLowerCase().endsWith("@mercbuana.ac.id")) {
+      return "Pendaftar dosen/pengajar wajib memakai email @mercbuana.ac.id.";
+    }
     if (!form.password) return "Password wajib diisi.";
     if (form.password.length < 6) return "Password minimal 6 karakter.";
     if (!form.nomorHP.trim()) return "Nomor HP wajib diisi.";
