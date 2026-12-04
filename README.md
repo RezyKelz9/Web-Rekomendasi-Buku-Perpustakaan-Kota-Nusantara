@@ -8,7 +8,7 @@ kategori, serta peminjaman buku. Terdapat dua portal: **anggota** dan **admin**.
 - **Frontend:** React 18, Vite 6, TypeScript, Tailwind CSS 4, React Router
 - **Backend:** Node.js, Express, `pg`
 - **Database:** PostgreSQL 17 (`db_perpus_digital`)
-- **Sesi login:** token disimpan di `sessionStorage`
+- **Sesi login:** token disimpan di `sessionStorage`; sesi member berakhir otomatis setelah 20 menit tanpa aktivitas
 
 Seluruh data aplikasi disimpan di PostgreSQL. Tidak ada fallback data statis atau localStorage
 saat API tidak tersedia. Halaman **Admin > Migrasi Data Lama** disediakan untuk memindahkan data
@@ -134,19 +134,134 @@ Semua kode dan dump database diambil dari GitHub, jadi tidak perlu menyalin fold
 
    Buka `http://localhost:5173`, login dengan akun demo di atas.
 
+## Kode Transaksi Peminjaman
+
+Setiap peminjaman mendapat kode unik yang tidak berubah, dibuat server saat
+pinjaman dibuat:
+
+```text
+PJM-YYYYMMDD-XXXX
+contoh: PJM-20261101-7K3M
+```
+
+- `YYYYMMDD` = tanggal pinjam (zona waktu Asia/Jakarta).
+- `XXXX` = 4 karakter acak dari `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (tanpa
+  I/O/0/1 agar tidak ambigu). Bentrok ditangani retry otomatis di server.
+- Member dapat mencari kode miliknya sendiri; admin dapat mencari semua kode.
+- Kode ditampilkan di kartu pinjaman, riwayat, tabel admin, dan halaman
+  pembayaran. Klik kode untuk menyalinnya.
+
+Pencarian lewat API: `GET /api/loans?code=PJM-20261101` (cocok persis atau
+awalan). Data lama diisi otomatis oleh migrasi
+`database/postgres/migrations/20261101-add-loan-transaction-code.sql`.
+
+Saat menambah kolom baru, terapkan migrasi ke Neon **sebelum** deploy kode:
+`psql "<NEON_DATABASE_URL>" -f database/postgres/migrations/<file>.sql`.
+
+## Batas Idle Sesi Member
+
+Sesi anggota otomatis berakhir jika tidak ada aktivitas (mouse, keyboard,
+scroll, sentuh) selama 20 menit. Frontend membatalkan token lewat
+`POST /api/logout`, lalu memuat ulang halaman ke `/login?expired=1` dengan pesan
+"SESI BERAKHIR, SILAHKAN LOGIN KEMBALI!".
+
+- Aktivitas di salah satu tab dihitung untuk semua tab anggota.
+- Sesi admin/staff/petugasRak tidak dibatasi.
+- Durasi diatur lewat `VITE_IDLE_TIMEOUT_MINUTES` (default 20). Nilai dibaca
+  saat build; contoh pengujian: `VITE_IDLE_TIMEOUT_MINUTES=1`.
+
 ## Endpoint Utama
 
-Semua endpoint memakai prefix `/api` dan mempertahankan path lama agar kompatibel:
+Semua endpoint memakai prefix `/api`. Klien memanggil path tanpa ekstensi (mis.
+`books`, `login`) karena Vercel memblokir path berakhiran `.php`; backend tetap
+menyediakan route `.php` lama dan `server/app.js` memetakan alias-nya.
 
-- `auth/login.php`, `auth/register.php`, `auth/me.php`, `auth/logout.php`, `auth/change-password.php`
-- `books/index.php`, `categories/index.php`, `shelves/index.php`
-- `loans/index.php`, `ratings/index.php`, `users/index.php`
-- `settings/index.php`, `loan-rules/index.php`
-- `stats/index.php`, `activity/index.php`
-- `migration/local-data.php`
+- `login`, `register`, `register-admin` (legacy: `auth/login.php`, `auth/register.php`, ...)
+- `me`, `logout`, `change-password`
+- `books`, `categories`, `shelves`
+- `loans`, `ratings`, `users`
+- `settings`, `loan-rules`
+- `stats`, `activity`
+- `migration-local-data` (legacy: `migration/local-data.php`)
 
 Endpoint yang mengubah data memerlukan header `Authorization: Bearer <auth_token>`.
 Endpoint admin memerlukan role `admin`.
+
+## Deploy Gratis (Vercel + Neon)
+
+Produksi: https://perpus-digital-topaz-mu.vercel.app
+
+Arsitektur: Vercel (frontend static + fungsi `api/[route].js`) dan Neon PostgreSQL
+(region Singapore). Setiap `git push` ke `main` otomatis deploy (integrasi GitHub).
+
+Langkah menyiapkan dari nol:
+
+1. Buat project Neon, salin connection string (`...?sslmode=require`).
+2. Restore dump ke Neon dari laptop (butuh `pg_restore`):
+
+   ```bash
+   pg_restore --no-owner --no-privileges --clean --if-exists \
+     -d "<neon-connection-string>" database/backup/db_perpus_digital.dump
+   ```
+
+3. Import repo di Vercel (Framework Preset: Vite), lalu set Environment Variables:
+   - `DATABASE_URL=<neon-connection-string>`
+   - `VITE_API_URL=/api` (wajib, dibaca saat build)
+   - `FRONTEND_ORIGIN=https://<project>.vercel.app`
+4. Deploy. Cek `https://<project>.vercel.app/api/health`.
+
+Catatan: fungsi Vercel hanya menangkap satu segmen path, jadi route API
+dipadatkan (`/api/login`, `/api/migration-local-data`). `vercel.json` mengatur
+SPA fallback dengan pengecualian `/api/`.
+
+## Sinkron Konten Lokal ke Neon
+
+Alur yang dipakai: konten diubah dan diuji di PostgreSQL lokal, lalu dikirim
+selektif ke Neon sebelum/saat deploy. Deploy kode **tidak** menyentuh database.
+
+Isi `NEON_DATABASE_URL` di `.env` (host wajib `*.neon.tech`):
+
+```env
+NEON_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+```
+
+Perintah:
+
+```bash
+npm run db:sync:neon                    # dry-run: tampilkan rencana perubahan
+npm run db:sync:neon -- --apply         # terapkan ke Neon (satu transaksi)
+npm run db:sync:neon -- --only=books    # batasi tabel tertentu
+```
+
+Tabel yang disinkronkan: `categories`, `shelves`, `shelf_categories`, `books`,
+`loan_rules`. Tabel `users`, `loans`, `ratings`, `activity_logs`, dan
+`library_settings` **tidak** disentuh, sehingga akun/pinjaman online aman.
+
+Aturan pencocokan:
+
+- Kategori dan rak memakai `kode`.
+- Buku memakai ISBN (dinormalisasi); jika ISBN ganda/kosong dipakai
+  `judul` + `penulis`. Buku baru memakai id identity Neon, jadi id lokal dan
+  Neon bisa berbeda setelah ada buku baru.
+- Aturan pinjam memakai `type`.
+
+Penghapusan lokal tidak ikut menghapus data Neon (tanpa prune). Cover buku hanya
+berupa URL publik di kolom `cover`, bukan file yang diunggah.
+
+Backup sebelum menulis (Neon branch, instan):
+
+```bash
+npx neonctl branches create --project-id <project-id> --name pre-sync-YYYYMMDD
+```
+
+Hapus branch lama bila sudah mencapai batas 10 branch (free tier).
+
+Jika kode menambah kolom/tabel, terapkan migrasi ke Neon lebih dulu
+(`database/postgres/migrations/`), karena `schema.sql` hanya membuat tabel yang
+belum ada dan tidak mengubah tabel lama.
+
+Jangan mengarahkan `npm run db:restore` ke Neon: skrip itu memakai
+`pg_restore --clean`. Skrip kini menolak host non-lokal kecuali dengan `--force`.
 
 ## Migrasi Data localStorage
 
@@ -164,12 +279,13 @@ Data yang sudah ada di PostgreSQL tidak ditimpa; data duplikat akan dilewati.
 .
 ├── database/
 │   ├── postgres/schema.sql        # Schema PostgreSQL
+│   ├── postgres/migrations/       # Migrasi manual untuk Neon
 │   └── backup/                    # Dump database (pg_dump -Fc)
 ├── server/
 │   ├── index.js                   # Entry API Express
 │   ├── db.js, http.js, helpers.js, auth.js
 │   ├── routes/                    # Endpoint API
-│   └── scripts/                   # setup-db.js, restore-db.js, seed.ts
+│   └── scripts/                   # setup-db.js, restore-db.js, seed.ts, sync-to-neon.js
 ├── src/app/
 │   ├── components/                # Komponen UI dan layout
 │   ├── context/                   # Auth context (sessionStorage)

@@ -3,6 +3,7 @@ import type { LoanRecord, LoanStatus } from "../utils/loanUtils";
 
 interface ApiLoan {
   id: number;
+  transaction_code: string;
   user_id: number;
   book_id: number;
   title: string;
@@ -23,6 +24,7 @@ interface ApiLoan {
 function toLoanRecord(api: ApiLoan): LoanRecord {
   return {
     id: `LOAN-${api.id}`,
+    transactionCode: api.transaction_code || "",
     userId: String(api.user_id),
     bookId: String(api.book_id),
     title: api.title,
@@ -41,13 +43,23 @@ function toLoanRecord(api: ApiLoan): LoanRecord {
   };
 }
 
-async function listLoans(params: { userId?: string; status?: string; id?: string }): Promise<LoanRecord[]> {
+function toNumericId(value: string): number {
+  return parseInt(String(value).replace(/^LOAN-/, ""), 10);
+}
+
+async function listLoans(params: {
+  userId?: string;
+  status?: string;
+  id?: string;
+  code?: string;
+}): Promise<LoanRecord[]> {
   const search = new URLSearchParams();
   if (params.userId) search.set("userId", params.userId);
   if (params.status) search.set("status", params.status);
   if (params.id) search.set("id", params.id);
+  if (params.code) search.set("code", params.code);
   const qs = search.toString();
-  const res = await apiClient.get<ApiLoan[]>(`loans/index.php${qs ? `?${qs}` : ""}`);
+  const res = await apiClient.get<ApiLoan[]>(`loans${qs ? `?${qs}` : ""}`);
   return res.success && res.data ? res.data.map(toLoanRecord) : [];
 }
 
@@ -57,7 +69,14 @@ export const loanApi = {
   },
 
   async get(id: string): Promise<LoanRecord | null> {
-    const loans = await listLoans({ id });
+    const numericId = toNumericId(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) return null;
+    const loans = await listLoans({ id: String(numericId) });
+    return loans[0] || null;
+  },
+
+  async findByCode(code: string): Promise<LoanRecord | null> {
+    const loans = await listLoans({ code });
     return loans[0] || null;
   },
 
@@ -69,7 +88,7 @@ export const loanApi = {
     userType?: string;
     isFavorite?: boolean;
   }): Promise<LoanRecord | null> {
-    const res = await apiClient.post<ApiLoan>("loans/index.php", data);
+    const res = await apiClient.post<ApiLoan>("loans", data);
     return res.success && res.data ? toLoanRecord(res.data) : null;
   },
 
@@ -80,16 +99,16 @@ export const loanApi = {
   ): Promise<boolean> {
     const body: Record<string, unknown> = { id, action };
     if (fine !== undefined) body.fine = fine;
-    const res = await apiClient.put("loans/index.php", body);
+    const res = await apiClient.put("loans", body);
     return res.success;
   },
 
   async delete(loanId: number): Promise<boolean> {
-    const res = await apiClient.delete("loans/index.php", { id: loanId });
+    const res = await apiClient.delete("loans", { id: loanId });
     return res.success;
   },
 
   extractNumericId(loanRecordId: string): number {
-    return parseInt(loanRecordId.replace("LOAN-", ""), 10);
+    return toNumericId(loanRecordId);
   },
 };

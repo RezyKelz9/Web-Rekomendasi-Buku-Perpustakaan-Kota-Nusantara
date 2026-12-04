@@ -8,12 +8,14 @@
     "typecheck": "tsc --noEmit",
     "dev": "vite",
     "preview": "vite preview",
+    "start": "node server/index.js",
     "api": "node server/index.js",
     "api:dev": "node --watch server/index.js",
     "db:setup": "node server/scripts/setup-db.js",
     "db:seed": "node server/scripts/seed.ts",
     "db:import-simulasi": "node server/scripts/import-simulasi.mjs",
     "db:restore": "node server/scripts/restore-db.js",
+    "db:sync:neon": "node server/scripts/sync-to-neon.js",
     "test": "node --test"
   },
   "dependencies": {

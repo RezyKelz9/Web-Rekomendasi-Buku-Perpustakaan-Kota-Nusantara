@@ -10,7 +10,7 @@ const connectionString = process.env.DATABASE_URL;
 
 export const pool = new Pool(
   connectionString
-    ? { connectionString, ssl: { rejectUnauthorized: false }, max: 10 }
+    ? { connectionString, max: 3, ssl: { rejectUnauthorized: false } }
     : {
         host: process.env.DB_HOST || "127.0.0.1",
         port: Number(process.env.DB_PORT || 5432),

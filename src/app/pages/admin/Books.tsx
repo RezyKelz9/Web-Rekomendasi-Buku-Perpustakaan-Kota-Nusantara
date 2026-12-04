@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Plus, Pencil, Trash2, UploadCloud, X, Search,
-  BookOpen, Save, AlertTriangle, Loader2,
+  BookOpen, Save, AlertTriangle, Loader2, Star as StarIcon,
 } from "lucide-react";
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooksFromApi, fetchCategories, fetchShelves, createBook, updateBook, deleteBook } from "../../services/libraryApi";
@@ -15,7 +15,7 @@ const emptyBook: Omit<Book, "id"> = {
   shelfId: "",
   shelfPosition: "",
   cover: "",
-  rating: 4.5,
+  rating: 0,
   year: new Date().getFullYear(),
   pages: 0,
   isbn: "",
