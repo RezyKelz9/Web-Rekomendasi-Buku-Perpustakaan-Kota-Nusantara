@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   User,
   BookOpen,
@@ -40,8 +40,9 @@ const tabs = ["Profil", "Pinjaman Aktif", "Riwayat", "Pengaturan"];
 export function Account() {
   const { user, logout, changePassword, updateProfile } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState("Profil");
+  const [activeTab, setActiveTab] = useState(searchParams.get("tab") === "loans" ? "Pinjaman Aktif" : "Profil");
   const [editMode, setEditMode] = useState(false);
   const [saved, setSaved] = useState(false);
   const [activeLoansData, setActiveLoansData] = useState<LoanRecord[]>([]);
@@ -360,6 +361,7 @@ export function Account() {
                       {loan.status === "Dipinjam" && (
                         <div className="mt-3">
                           <button
+                            data-tour="return-book"
                             onClick={() => handleReturnBook(loan.id)}
                             className="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 text-white text-xs rounded-xl hover:bg-sky-700 transition-colors"
                             style={{ fontWeight: 600 }}

@@ -131,13 +131,24 @@ loansRouter.post(
               throw Object.assign(new Error("Anda sudah meminjam buku ini."), { status: 422 });
             }
 
+            // Pinjaman pertama selama tur langsung disetujui agar bisa dikembalikan di langkah tur.
+            let status = "Menunggu";
+            if (data.tour && !req.user.tour_completed_at) {
+              await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+              const previous = await client.query(
+                "SELECT COUNT(*)::int AS total FROM loans WHERE user_id = $1",
+                [userId]
+              );
+              if (previous.rows[0].total === 0) status = "Dipinjam";
+            }
+
             const inserted = await client.query(
               `INSERT INTO loans
                  (user_id, book_id, borrowed_at, due_at, duration, fine, is_favorite,
                   payment_status, status, transaction_code)
-               VALUES ($1, $2, NOW(), NOW() + make_interval(days => $3), $3, 0, $4, 'unpaid', 'Menunggu', $5)
+               VALUES ($1, $2, NOW(), NOW() + make_interval(days => $3), $3, 0, $4, 'unpaid', $5, $6)
                RETURNING id`,
-              [userId, bookId, duration, Boolean(data.isFavorite), generateLoanCode()]
+              [userId, bookId, duration, Boolean(data.isFavorite), status, generateLoanCode()]
             );
 
             if (req.user.role === "admin" && userId !== req.user.id) {

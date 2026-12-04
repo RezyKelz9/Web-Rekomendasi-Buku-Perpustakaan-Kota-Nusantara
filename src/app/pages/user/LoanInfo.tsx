@@ -116,7 +116,7 @@ export function LoanInfo() {
 
       {/* Loan Rules */}
       <h2 data-tour="loan-rules" className="text-sky-900 mb-4" style={{ fontWeight: 700 }}>Jenis & Durasi Peminjaman</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+      <div data-tour="fine-rules" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
         {loanRules.map((rule, idx) => {
           const c = ruleColors[idx % ruleColors.length];
           const barWidth = rule.duration > 0 ? Math.min((rule.duration / maxDuration) * 100, 100) : 0;

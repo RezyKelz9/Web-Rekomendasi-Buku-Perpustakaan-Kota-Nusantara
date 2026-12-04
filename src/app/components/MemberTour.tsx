@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ArrowRight, ChevronLeft, ClipboardCheck, Compass } from "lucide-react";
+import { ArrowRight, ChevronLeft, ClipboardCheck, Compass, Loader2 } from "lucide-react";
 import { fetchBooks } from "../services/libraryApi";
+import { loanApi } from "../services/loanApi";
+import { settingsApi } from "../services/settingsApi";
+import type { LibrarySettings } from "../utils/loanUtils";
 
 interface Step {
   route: string;
@@ -10,6 +13,7 @@ interface Step {
   title: string;
   body: string;
   openCart?: boolean;
+  requires?: "loan" | "returned";
 }
 
 const BASE_STEPS: Step[] = [
@@ -52,9 +56,10 @@ const BASE_STEPS: Step[] = [
   {
     route: "/user",
     target: '[data-tour="cart-drawer"]',
-    title: "Rak pinjaman",
-    body: "Buku yang dipilih masuk ke sini. Periksa daftarnya, lalu tekan KONFIRMASI PINJAMAN.",
+    title: "Pinjam buku sekarang",
+    body: "Pilih satu buku, lalu tekan KONFIRMASI PINJAMAN. Pinjaman pertamamu saat tur langsung disetujui, jadi bisa langsung dikembalikan. Lanjut aktif setelah pinjaman benar-benar tercatat.",
     openCart: true,
+    requires: "loan",
   },
   {
     route: "/user/shelves",
@@ -69,16 +74,17 @@ const BASE_STEPS: Step[] = [
     body: "Klik kategori untuk melihat koleksi populer dan jumlah buku yang tersedia.",
   },
   {
-    route: "/user/loan-info",
-    target: '[data-tour="loan-rules"]',
-    title: "Aturan peminjaman",
-    body: "Durasi dan denda berbeda untuk setiap jenis anggota. Cek sebelum meminjam.",
+    route: "/user/account?tab=loans",
+    target: '[data-tour="return-book"]',
+    title: "Kembalikan buku",
+    body: "Buka tab Pinjaman Aktif, lalu tekan Kembalikan Buku pada pinjamanmu. Lanjut aktif setelah pengembalian benar-benar tercatat di server.",
+    requires: "returned",
   },
   {
-    route: "/user/account",
-    target: '[data-tour="account-tabs"]',
-    title: "Akun saya",
-    body: "Pantau pinjaman aktif, riwayat, dan ubah kata sandi di halaman ini. Tur selesai! Bantu kami menilai kemudahan aplikasi lewat 10 pertanyaan singkat.",
+    route: "/user/loan-info",
+    target: '[data-tour="fine-rules"]',
+    title: "Penjelasan denda",
+    body: "Denda dihitung per hari keterlambatan sesuai jenis anggota, ditambah denda buku favorit. Pengembalian tepat waktu tidak dikenai denda. Tur selesai! Bantu kami menilai aplikasi lewat 10 pertanyaan singkat.",
   },
 ];
 
@@ -101,6 +107,8 @@ export function MemberTour({
   const location = useLocation();
   const [index, setIndex] = useState(0);
   const [sampleId, setSampleId] = useState<string | null>(null);
+  const [rates, setRates] = useState<LibrarySettings | null>(null);
+  const [taskDone, setTaskDone] = useState(true);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [centered, setCentered] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -112,14 +120,24 @@ export function MemberTour({
       if (!active) return;
       setSampleId((books.find((book) => book.available) ?? books[0])?.id ?? null);
     });
+    void settingsApi.fetch().then((value) => {
+      if (active) setRates(value);
+    });
     return () => {
       active = false;
     };
   }, []);
 
+  const fineBody = rates
+    ? `Denda per hari keterlambatan: Umum Rp${rates.dendaUmum.toLocaleString("id-ID")}, Pelajar Rp${rates.dendaPelajar.toLocaleString("id-ID")}, ${
+        rates.dendaDosen === 0 ? "Dosen tanpa denda" : `Dosen Rp${rates.dendaDosen.toLocaleString("id-ID")}`
+      }. Buku favorit ditambah Rp${rates.dendaBukuFavorit.toLocaleString("id-ID")}/hari. Kembali tepat waktu = Rp0. Tur selesai! Bantu kami menilai aplikasi lewat 10 pertanyaan singkat.`
+    : "Denda dihitung per hari keterlambatan sesuai jenis anggota, ditambah denda buku favorit. Pengembalian tepat waktu tidak dikenai denda. Tur selesai! Bantu kami menilai aplikasi lewat 10 pertanyaan singkat.";
+
   const steps = useMemo(
     () =>
       BASE_STEPS.map((step) => {
+        if (step.target === '[data-tour="fine-rules"]') return { ...step, body: fineBody };
         if (step.target !== '[data-tour="borrow"]') return step;
         return sampleId
           ? { ...step, route: `/user/books?id=${sampleId}` }
@@ -129,7 +147,7 @@ export function MemberTour({
               body: "Klik salah satu buku untuk melihat detail dan lokasi raknya, lalu tekan PINJAM BUKU INI.",
             };
       }),
-    [sampleId]
+    [sampleId, fineBody]
   );
 
   const step = steps[Math.min(index, steps.length - 1)];
@@ -155,6 +173,31 @@ export function MemberTour({
     onOpenCart(Boolean(step.openCart));
     return () => onOpenCart(false);
   }, [step.openCart, onOpenCart]);
+
+  // Langkah aksi hanya boleh lanjut setelah pinjaman/pengembalian benar-benar ada di server.
+  useEffect(() => {
+    if (!step.requires) {
+      setTaskDone(true);
+      return;
+    }
+    let active = true;
+    setTaskDone(false);
+    const check = async () => {
+      const loans = await loanApi.list();
+      if (!active) return;
+      const done =
+        step.requires === "returned"
+          ? loans.some((loan) => loan.status === "Dikembalikan" || loan.status === "Selesai")
+          : loans.length > 0;
+      if (done) setTaskDone(true);
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 2500);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [index, step.requires]);
 
   useEffect(() => {
     let cancelled = false;
@@ -227,7 +270,11 @@ export function MemberTour({
   const finish = async (goToSurvey: boolean) => {
     if (finishing) return;
     setFinishing(true);
-    await onDone(goToSurvey);
+    try {
+      await onDone(goToSurvey);
+    } finally {
+      setFinishing(false);
+    }
   };
 
   const docWidth = window.innerWidth;
@@ -267,7 +314,7 @@ export function MemberTour({
       aria-label={`Tur pengguna, langkah ${index + 1} dari ${steps.length}`}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
-      className="fixed inset-0 z-[200] outline-none"
+      className="pointer-events-none fixed inset-0 z-[200] outline-none"
     >
       {rect ? (
         <div
@@ -281,12 +328,12 @@ export function MemberTour({
           }}
         />
       ) : (
-        <div className="fixed inset-0 z-[2] bg-[#04182c]/72" />
+        <div className="pointer-events-none fixed inset-0 z-[2] bg-[#04182c]/72" />
       )}
 
       <div
         style={tooltipStyle}
-        className="fixed z-[3] bg-white rounded-2xl shadow-2xl border border-sky-100 p-5 max-h-[80vh] overflow-y-auto"
+        className="pointer-events-auto fixed z-[3] bg-white rounded-2xl shadow-2xl border border-sky-100 p-5 max-h-[80vh] overflow-y-auto"
       >
         <div className="flex items-center gap-2 text-sky-600">
           <Compass size={16} />
@@ -309,6 +356,13 @@ export function MemberTour({
           />
         </div>
 
+        {!taskDone && (
+          <div className="mt-3 flex items-center gap-2 text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2">
+            <Loader2 size={14} className="animate-spin flex-shrink-0" />
+            {step.requires === "returned" ? "Menunggu pengembalian tercatat..." : "Menunggu pinjaman tercatat..."}
+          </div>
+        )}
+
         <div className="mt-5 flex items-center justify-between gap-2">
           <button
             onClick={() => setIndex((value) => value - 1)}
@@ -324,7 +378,7 @@ export function MemberTour({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => void finish(false)}
-                disabled={finishing}
+                disabled={finishing || !taskDone}
                 className="px-3 py-2 rounded-xl text-sm text-sky-700 hover:bg-sky-50 disabled:opacity-40 transition-colors"
                 style={{ fontWeight: 600 }}
               >
@@ -332,7 +386,7 @@ export function MemberTour({
               </button>
               <button
                 onClick={() => void finish(true)}
-                disabled={finishing}
+                disabled={finishing || !taskDone}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
                 style={{ fontWeight: 700 }}
               >
@@ -343,7 +397,7 @@ export function MemberTour({
           ) : (
             <button
               onClick={() => setIndex((value) => value + 1)}
-              disabled={finishing}
+              disabled={finishing || !taskDone}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
               style={{ fontWeight: 700 }}
             >

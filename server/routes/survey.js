@@ -30,6 +30,15 @@ surveyRouter.post(
   "/survey/tour-complete.php",
   authenticate,
   asyncHandler(async (req, res) => {
+    if (!req.user.tour_completed_at) {
+      const returned = await pool.query(
+        "SELECT 1 FROM loans WHERE user_id = $1 AND status IN ('Dikembalikan', 'Selesai') LIMIT 1",
+        [req.user.id]
+      );
+      if (returned.rowCount === 0) {
+        return fail(res, "Selesaikan peminjaman dan pengembalian buku terlebih dahulu.", 422);
+      }
+    }
     await pool.query(
       "UPDATE users SET tour_completed_at = COALESCE(tour_completed_at, NOW()) WHERE id = $1",
       [req.user.id]

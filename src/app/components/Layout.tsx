@@ -560,6 +560,7 @@ export function Layout() {
                           userName: user.namaLengkap,
                           userType: user.jenisAnggota || "Umum",
                           isFavorite: b.recommended,
+                          tour: Boolean(surveyStatus && !surveyStatus.tourCompleted),
                         })
                       )
                     );
@@ -595,7 +596,8 @@ export function Layout() {
         <MemberTour
           onOpenCart={setCartOpen}
           onDone={async (goToSurvey) => {
-            await surveyApi.completeTour();
+            const completed = await surveyApi.completeTour();
+            if (!completed) return;
             setSurveyStatus({ ...surveyStatus, tourCompleted: true });
             setCartOpen(false);
             if (goToSurvey) navigate("/user/survey");
