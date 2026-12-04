@@ -12,7 +12,9 @@
     "api:dev": "node --watch server/index.js",
     "db:setup": "node server/scripts/setup-db.js",
     "db:seed": "node server/scripts/seed.ts",
-    "db:restore": "node server/scripts/restore-db.js"
+    "db:import-simulasi": "node server/scripts/import-simulasi.mjs",
+    "db:restore": "node server/scripts/restore-db.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

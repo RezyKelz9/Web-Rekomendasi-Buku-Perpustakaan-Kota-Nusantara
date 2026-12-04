@@ -11,6 +11,7 @@ import { Shelves } from "./pages/user/Shelves";
 import { Categories } from "./pages/user/Categories";
 import { LoanInfo } from "./pages/user/LoanInfo";
 import { Account } from "./pages/user/Account";
+import { Survey } from "./pages/user/Survey";
 import { Payment } from "./pages/Payment";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/admin/Dashboard";
@@ -57,6 +58,7 @@ export const router = createBrowserRouter([
               { path: "categories", Component: Categories },
               { path: "loan-info", Component: LoanInfo },
               { path: "account", Component: Account },
+              { path: "survey", Component: Survey },
             ],
           },
         ],

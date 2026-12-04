@@ -1,9 +1,12 @@
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
-import { BookOpen, Star, MapPin, Clock, ArrowRight, TrendingUp, Users, BookMarked } from "lucide-react";
+import { BookOpen, MapPin, Clock, ArrowRight, TrendingUp, Users, BookMarked } from "lucide-react";
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooks, fetchCategories, fetchShelves } from "../../services/libraryApi";
 import { statsApi, type LibraryStats } from "../../services/statsApi";
+import { recommendationApi } from "../../services/recommendationApi";
+import { ratingApi } from "../../services/ratingApi";
+import { BookStars } from "../../components/BookStars";
 
 const heroImage = "https://images.unsplash.com/photo-1709159057304-2f4d5c9fb37e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080";
 
@@ -12,26 +15,34 @@ export function Dashboard() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [statsData, setStatsData] = useState<LibraryStats | null>(null);
+  const [recommendedIds, setRecommendedIds] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [bookList, categoryList, shelfList, stats] = await Promise.all([
+      const [bookList, categoryList, shelfList, stats, recommendations, ratingSummary] = await Promise.all([
         fetchBooks(),
         fetchCategories(),
         fetchShelves(),
         statsApi.fetch(),
+        recommendationApi.list(),
+        ratingApi.summary(),
       ]);
       if (!active) return;
       setBooks(bookList);
       setCategories(categoryList);
       setShelves(shelfList);
       setStatsData(stats);
+      setRecommendedIds(recommendations);
+      setRatings(ratingSummary);
     })();
     return () => { active = false; };
   }, []);
 
-  const recommended = books.filter((b) => b.recommended);
+  const recommended = recommendedIds.length > 0
+    ? recommendedIds.map((id) => books.find((b) => b.id === id)).filter((b): b is Book => Boolean(b))
+    : books.filter((b) => b.recommended);
   const available = books.filter((b) => b.available);
   const catCounts = books.reduce<Record<string, number>>((counts, book) => {
     counts[book.categoryId] = (counts[book.categoryId] || 0) + 1;
@@ -82,7 +93,7 @@ export function Dashboard() {
         ))}
       </div>
 
-      <div>
+      <div data-tour="recommended">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <TrendingUp size={20} className="text-sky-600" />
@@ -115,10 +126,14 @@ export function Dashboard() {
                 <div className="p-3">
                   <p className="text-sky-900 text-xs leading-tight line-clamp-2" style={{ fontWeight: 600 }}>{book.title}</p>
                   <p className="text-sky-500 text-xs mt-0.5 truncate">{book.author}</p>
-                  <div className="flex items-center gap-1 mt-1.5">
-                    <Star size={10} className="text-yellow-400 fill-yellow-400" />
-                    <span className="text-sky-700 text-xs" style={{ fontWeight: 600 }}>{book.rating}</span>
-                  </div>
+                  {ratings[book.id] ? (
+                    <div className="flex items-center gap-1 mt-1.5">
+                      <BookStars value={ratings[book.id]} size={10} />
+                      <span className="text-sky-700 text-xs" style={{ fontWeight: 600 }}>{ratings[book.id].toFixed(1)}</span>
+                    </div>
+                  ) : (
+                    <p className="text-slate-400 text-[10px] mt-1.5">Belum ada rating</p>
+                  )}
                   <div className="flex items-center gap-1 mt-1">
                     <MapPin size={10} className="text-sky-400" />
                     <span className="text-sky-400 text-xs">{shelf?.name} – {book.shelfPosition}</span>

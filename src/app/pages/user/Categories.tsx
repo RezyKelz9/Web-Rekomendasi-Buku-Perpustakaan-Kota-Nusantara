@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { fetchCategories, fetchBooks } from "../../services/libraryApi";
+import { ratingApi } from "../../services/ratingApi";
+import { BookStars } from "../../components/BookStars";
 import type { Category, Book } from "../../data/libraryData";
 
 const iconMap: Record<string, React.ElementType> = {
@@ -36,16 +38,19 @@ export function Categories() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   useEffect(() => {
     async function loadData() {
       setLoading(true);
-      const [categoriesData, booksData] = await Promise.all([
+      const [categoriesData, booksData, ratingSummary] = await Promise.all([
         fetchCategories(),
         fetchBooks(),
+        ratingApi.summary(),
       ]);
       setCategories(categoriesData);
       setBooks(booksData);
+      setRatings(ratingSummary);
       setLoading(false);
     }
     loadData();
@@ -123,12 +128,12 @@ export function Categories() {
       </div>
 
       {/* Category Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div data-tour="categories" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {categories.map((cat) => {
           const Icon = iconMap[cat.icon] ?? BookOpen;
           const booksInCat = getBooksInCategory(cat.id);
           const availableCount = booksInCat.filter((b) => b.available).length;
-          const topRated = booksInCat.sort((a, b) => b.rating - a.rating).slice(0, 3);
+          const topRated = booksInCat.sort((a, b) => (ratings[b.id] || 0) - (ratings[a.id] || 0)).slice(0, 3);
 
           return (
             <div
@@ -165,17 +170,21 @@ export function Categories() {
                       <div key={book.id} className="flex items-center gap-2">
                         <BookMarked size={12} className="text-sky-400 flex-shrink-0" />
                         <p className="text-sky-700 text-xs truncate flex-1">{book.title}</p>
-                        <div className="flex items-center gap-0.5">
-                          <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
-                          <span className="text-sky-600 text-xs">{book.rating}</span>
-                        </div>
+                        {ratings[book.id] ? (
+                          <div className="flex items-center gap-1">
+                            <BookStars value={ratings[book.id]} size={10} />
+                            <span className="text-sky-600 text-xs">{ratings[book.id].toFixed(1)}</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 text-[10px]">Belum ada rating</span>
+                        )}
                       </div>
                     ))}
                   </div>
                 )}
 
                 <Link
-                  to={`/books?category=${cat.id}`}
+                  to={`/user/books?category=${cat.id}`}
                   onClick={(e) => e.stopPropagation()}
                   className="mt-4 flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-sky-200 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
                   style={{ fontWeight: 500 }}
@@ -232,10 +241,14 @@ export function Categories() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sky-900 text-sm truncate" style={{ fontWeight: 600 }}>{book.title}</p>
                       <p className="text-sky-500 text-xs">{book.author} · {book.year}</p>
-                      <div className="flex items-center gap-1 mt-0.5">
-                        <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
-                        <span className="text-sky-600 text-xs">{book.rating}</span>
-                      </div>
+                      {ratings[book.id] ? (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <BookStars value={ratings[book.id]} size={10} />
+                          <span className="text-sky-600 text-xs">{ratings[book.id].toFixed(1)}</span>
+                        </div>
+                      ) : (
+                        <p className="text-slate-400 text-[10px] mt-0.5">Belum ada rating</p>
+                      )}
                     </div>
                     <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${book.available ? "bg-green-100 text-green-700" : "bg-rose-100 text-rose-700"}`} style={{ fontWeight: 500 }}>
                       {book.available ? "Tersedia" : "Dipinjam"}
@@ -244,7 +257,7 @@ export function Categories() {
                 ))}
               </div>
               <Link
-                to={`/books?category=${selectedCategory.id}`}
+                to={`/user/books?category=${selectedCategory.id}`}
                 onClick={() => setSelectedCategory(null)}
                 className="mt-4 w-full flex items-center justify-center gap-2 bg-sky-600 text-white py-3 rounded-xl hover:bg-sky-700 transition-colors"
                 style={{ fontWeight: 600 }}

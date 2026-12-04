@@ -10,10 +10,12 @@ import { categoriesRouter } from "./routes/categories.js";
 import { shelvesRouter } from "./routes/shelves.js";
 import { loansRouter } from "./routes/loans.js";
 import { ratingsRouter } from "./routes/ratings.js";
+import { recommendationsRouter } from "./routes/recommendations.js";
 import { settingsRouter } from "./routes/settings.js";
 import { statsRouter } from "./routes/stats.js";
 import { activityRouter } from "./routes/activity.js";
 import { migrationRouter } from "./routes/migration.js";
+import { surveyRouter } from "./routes/survey.js";
 
 const app = express();
 const port = Number(process.env.API_PORT || 3001);
@@ -25,6 +27,8 @@ app.use(
       if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
         return callback(null, true);
       }
+      if (origin === process.env.FRONTEND_ORIGIN) return callback(null, true);
+      if (/\.vercel\.app$/i.test(new URL(origin).hostname)) return callback(null, true);
       return callback(null, false);
     },
     credentials: true,
@@ -51,10 +55,12 @@ app.use("/api", categoriesRouter);
 app.use("/api", shelvesRouter);
 app.use("/api", loansRouter);
 app.use("/api", ratingsRouter);
+app.use("/api", recommendationsRouter);
 app.use("/api", settingsRouter);
 app.use("/api", statsRouter);
 app.use("/api", activityRouter);
 app.use("/api", migrationRouter);
+app.use("/api", surveyRouter);
 
 app.use((_req, res) => {
   respond(res, { success: false, message: "Endpoint tidak ditemukan." }, 404);
@@ -68,13 +74,17 @@ app.use((error, _req, res, _next) => {
   respond(res, { success: false, message: "Terjadi kesalahan pada server." }, 500);
 });
 
-app.listen(port, async () => {
-  console.log(`API Perpustakaan berjalan di http://localhost:${port}/api`);
-  try {
-    const result = await pool.query("SELECT current_database() AS database");
-    console.log(`Terhubung ke PostgreSQL: ${result.rows[0].database}`);
-  } catch (error) {
-    console.error("Gagal terhubung ke PostgreSQL:", error.message);
-    console.error("Pastikan PostgreSQL di D:\\postgresql sudah menyala dan .env benar.");
-  }
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(port, async () => {
+    console.log(`API Perpustakaan berjalan di http://localhost:${port}/api`);
+    try {
+      const result = await pool.query("SELECT current_database() AS database");
+      console.log(`Terhubung ke PostgreSQL: ${result.rows[0].database}`);
+    } catch (error) {
+      console.error("Gagal terhubung ke PostgreSQL:", error.message);
+      console.error("Pastikan PostgreSQL di D:\\postgresql sudah menyala dan .env benar.");
+    }
+  });
+}
+
+export default app;

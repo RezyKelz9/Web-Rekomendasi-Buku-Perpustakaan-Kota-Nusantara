@@ -11,6 +11,17 @@ export interface RatingRecord {
 }
 
 export const ratingApi = {
+  async summary(): Promise<Record<string, number>> {
+    const res = await apiClient.get<{ book_id: number; avg_rating: number }[]>("ratings/summary.php");
+    const result: Record<string, number> = {};
+    if (res.success && res.data) {
+      for (const row of res.data) {
+        result[String(row.book_id)] = Number(row.avg_rating);
+      }
+    }
+    return result;
+  },
+
   async list(userId?: string, loanId?: string): Promise<RatingRecord[]> {
     const params = new URLSearchParams();
     if (userId) params.set("userId", userId);

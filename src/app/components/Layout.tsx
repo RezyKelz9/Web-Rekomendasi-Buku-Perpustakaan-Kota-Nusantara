@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import type { ReactNode } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import {
   BookOpen,
   LayoutDashboard,
@@ -20,12 +20,15 @@ import {
   CheckCircle,
   AlertCircle,
   BookCheck,
+  ClipboardCheck,
 } from "lucide-react";
 import { Book } from "../data/libraryData";
 import { useAuth } from "../context/AuthContext";
 import { getLoanDurationByMemberType, calculateFine, getOverdueDays, getRemainingDays, formatLoanDate } from "../utils/loanUtils";
 import { loanApi } from "../services/loanApi";
 import { settingsApi } from "../services/settingsApi";
+import { surveyApi, type SurveyStatus } from "../services/surveyApi";
+import { MemberTour } from "./MemberTour";
 
 // ─── Notification Types ─────────────────────────────────────────────────────
 
@@ -153,10 +156,26 @@ export function Layout() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [notifications, setNotifications] = useState<NotifItem[]>([]);
   const [loansVersion, setLoansVersion] = useState(0);
+  const [surveyStatus, setSurveyStatus] = useState<SurveyStatus | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
 
   const userInitial = user?.namaLengkap?.charAt(0).toUpperCase() ?? "A";
+
+  const refreshSurveyStatus = useCallback(async () => {
+    const status = await surveyApi.status();
+    if (status) setSurveyStatus(status);
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setSurveyStatus(null);
+      return;
+    }
+    void refreshSurveyStatus();
+  }, [user?.id, refreshSurveyStatus]);
 
   useEffect(() => {
     if (!user) { setNotifications([]); return; }
@@ -252,6 +271,7 @@ export function Layout() {
 
       {/* Sidebar */}
       <aside
+        data-tour="nav"
         className={`fixed top-0 left-0 h-full w-64 bg-[#0c3558] z-30 transform transition-transform duration-300 flex flex-col
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:z-auto`}
       >
@@ -326,6 +346,7 @@ export function Layout() {
         {/* Top Header */}
         <header className="sticky top-0 z-10 bg-white border-b border-sky-100 px-4 lg:px-8 py-3 flex items-center gap-4">
           <button
+            data-tour="menu-button"
             className="lg:hidden p-2 rounded-lg text-sky-900 hover:bg-sky-50"
             onClick={() => setSidebarOpen(true)}
           >
@@ -333,7 +354,7 @@ export function Layout() {
           </button>
 
           {/* Search */}
-          <form onSubmit={handleSearch} className="flex-1 max-w-md">
+          <form onSubmit={handleSearch} data-tour="search" className="flex-1 max-w-md">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-sky-400" />
               <input
@@ -346,7 +367,7 @@ export function Layout() {
             </div>
           </form>
 
-          <div className="ml-auto flex items-center gap-2 relative">
+          <div data-tour="header-actions" className="ml-auto flex items-center gap-2 relative">
             <button
               onClick={toggleNotif}
               className="relative p-2 rounded-xl text-sky-700 hover:bg-sky-50"
@@ -415,9 +436,30 @@ export function Layout() {
           </div>
         </header>
 
+        {surveyStatus?.tourCompleted && !surveyStatus.responded && !bannerDismissed && location.pathname !== "/user/survey" && (
+          <div className="bg-sky-600 text-white px-4 lg:px-8 py-2.5 flex items-center gap-3">
+            <ClipboardCheck size={18} className="flex-shrink-0" />
+            <p className="text-sm flex-1">Bantu kami menilai kemudahan aplikasi ini — 10 pertanyaan, ±2 menit.</p>
+            <button
+              onClick={() => navigate("/user/survey")}
+              className="bg-white text-sky-700 px-3 py-1.5 rounded-lg text-xs flex-shrink-0"
+              style={{ fontWeight: 700 }}
+            >
+              Isi survei
+            </button>
+            <button
+              onClick={() => setBannerDismissed(true)}
+              aria-label="Tutup pengingat survei"
+              className="text-white/70 hover:text-white flex-shrink-0"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
         {/* Page Content */}
         <main className="flex-1 p-4 lg:p-8 overflow-auto">
-          <Outlet context={{ addToBookshelf }} />
+          <Outlet context={{ addToBookshelf, refreshSurveyStatus }} />
         </main>
       </div>
 
@@ -428,7 +470,7 @@ export function Layout() {
             className="fixed inset-0 bg-black/40 z-40 transition-opacity"
             onClick={() => setCartOpen(false)}
           />
-          <div className="fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 shadow-2xl flex flex-col">
+          <div data-tour="cart-drawer" className="fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 shadow-2xl flex flex-col">
             <div className="flex items-center justify-between p-5 border-b border-sky-100">
               <div className="flex items-center gap-2 text-sky-900">
                 <ShoppingCart size={20} />
@@ -547,6 +589,18 @@ export function Layout() {
             )}
           </div>
         </>
+      )}
+
+      {surveyStatus && !surveyStatus.tourCompleted && (
+        <MemberTour
+          onOpenCart={setCartOpen}
+          onDone={async (goToSurvey) => {
+            await surveyApi.completeTour();
+            setSurveyStatus({ ...surveyStatus, tourCompleted: true });
+            setCartOpen(false);
+            if (goToSurvey) navigate("/user/survey");
+          }}
+        />
       )}
     </div>
   );

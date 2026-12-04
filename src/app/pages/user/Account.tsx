@@ -23,6 +23,7 @@ import {
   EyeOff,
   X,
   CreditCard,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { formatLoanDate, getRemainingDays, calculateFine, getOverdueDays, DEFAULT_SETTINGS } from "../../utils/loanUtils";
@@ -181,7 +182,7 @@ export function Account() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-sky-100 rounded-xl p-1 mb-6">
+      <div data-tour="account-tabs" className="flex gap-1 bg-sky-100 rounded-xl p-1 mb-6">
         {tabs.map((tab) => (
           <button
             key={tab}
@@ -460,11 +461,30 @@ export function Account() {
           </div>
 
           <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-5">
+            <div className="flex items-center gap-2 mb-2">
+              <ClipboardCheck size={18} className="text-sky-600" />
+              <h3 className="text-sky-900" style={{ fontWeight: 700 }}>Penilaian Aplikasi</h3>
+            </div>
+            <p className="text-sky-500 text-sm mb-4">
+              Bantu kami menilai kemudahan penggunaan aplikasi lewat 10 pertanyaan singkat.
+            </p>
+            <button
+              onClick={() => navigate("/user/survey")}
+              className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-100 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <ClipboardCheck size={15} className="text-sky-500" />
+                Beri penilaian aplikasi
+              </span>
+              <span className="text-sky-400">→</span>
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-5">
             <div className="flex items-center gap-2 mb-4">
               <Settings size={18} className="text-sky-600" />
               <h3 className="text-sky-900" style={{ fontWeight: 700 }}>Keamanan & Akses</h3>
             </div>
-
             {/* Tombol trigger */}
             {!showPasswordForm && (
               <button

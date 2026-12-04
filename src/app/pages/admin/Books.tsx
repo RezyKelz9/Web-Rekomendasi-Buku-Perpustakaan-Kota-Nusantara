@@ -6,6 +6,7 @@ import {
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooksFromApi, fetchCategories, fetchShelves, createBook, updateBook, deleteBook } from "../../services/libraryApi";
 import { loanApi } from "../../services/loanApi";
+import { BookStars } from "../../components/BookStars";
 
 const emptyBook: Omit<Book, "id"> = {
   title: "",
@@ -44,7 +45,6 @@ function AdminBookCard({
   onEdit: (b: Book) => void;
   onDelete: (b: Book) => void;
 }) {
-  const ratingFull = Math.round(book.rating);
   const availableStock = Math.max(0, book.stock - borrowCount);
 
   return (
@@ -101,20 +101,8 @@ function AdminBookCard({
           {book.author}
         </p>
 
-        {/* rating dots */}
         <div className="flex items-center gap-1 pt-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <span
-              key={i}
-              className="inline-block rounded-full"
-              style={{
-                width: 8,
-                height: 8,
-                backgroundColor: i < ratingFull ? "#3b82f6" : "#1e3a5f",
-                outline: i < ratingFull ? "1.5px solid #3b82f6" : "1.5px solid #1e3a5f",
-              }}
-            />
-          ))}
+          <BookStars value={book.rating} size={10} />
           <span className="text-slate-500 text-xs ml-1">{book.rating}</span>
         </div>
 

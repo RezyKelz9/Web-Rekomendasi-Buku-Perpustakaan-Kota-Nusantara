@@ -81,7 +81,7 @@ export function Shelves() {
       </div>
 
       {/* Floor Filter */}
-      <div className="flex gap-2 mb-6 flex-wrap">
+      <div data-tour="shelves" className="flex gap-2 mb-6 flex-wrap">
         <button
           onClick={() => setSelectedFloor("all")}
           className={`px-4 py-2 rounded-xl text-sm transition-colors ${selectedFloor === "all" ? "bg-sky-600 text-white" : "bg-white border border-sky-200 text-sky-700 hover:bg-sky-50"}`}
@@ -240,7 +240,7 @@ export function Shelves() {
               </div>
 
               <Link
-                to={`/books?category=${selectedShelf.categories[0]}`}
+                to={`/user/books?category=${selectedShelf.categories[0]}`}
                 onClick={() => setSelectedShelf(null)}
                 className="mt-4 w-full flex items-center justify-center gap-2 bg-sky-600 text-white py-3 rounded-xl hover:bg-sky-700 transition-colors"
                 style={{ fontWeight: 600 }}

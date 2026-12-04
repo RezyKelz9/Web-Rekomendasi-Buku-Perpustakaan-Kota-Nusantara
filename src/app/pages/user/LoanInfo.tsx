@@ -115,7 +115,7 @@ export function LoanInfo() {
       </div>
 
       {/* Loan Rules */}
-      <h2 className="text-sky-900 mb-4" style={{ fontWeight: 700 }}>Jenis & Durasi Peminjaman</h2>
+      <h2 data-tour="loan-rules" className="text-sky-900 mb-4" style={{ fontWeight: 700 }}>Jenis & Durasi Peminjaman</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
         {loanRules.map((rule, idx) => {
           const c = ruleColors[idx % ruleColors.length];

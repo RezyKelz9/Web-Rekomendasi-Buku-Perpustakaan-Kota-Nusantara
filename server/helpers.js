@@ -60,6 +60,14 @@ export async function logActivity(client, authUser, module, action, description)
   );
 }
 
+export function susScore(answers) {
+  const total = answers.reduce(
+    (sum, value, index) => sum + (index % 2 === 0 ? value - 1 : 5 - value),
+    0
+  );
+  return Number((total * 2.5).toFixed(2));
+}
+
 export function mapSettings(row) {
   return {
     durasiUmum: row.durasi_umum,

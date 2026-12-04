@@ -6,6 +6,20 @@ import { asyncHandler, fail, handleDatabaseError, input, parseId, respond } from
 export const ratingsRouter = Router();
 
 ratingsRouter.get(
+  "/ratings/summary.php",
+  authenticate,
+  asyncHandler(async (_req, res) => {
+    const result = await pool.query(
+      `SELECT l.book_id, ROUND(AVG(r.rating)::numeric, 1) AS avg_rating, COUNT(*)::int AS count
+       FROM ratings r
+       JOIN loans l ON l.id = r.loan_id
+       GROUP BY l.book_id`
+    );
+    respond(res, { success: true, data: result.rows });
+  })
+);
+
+ratingsRouter.get(
   "/ratings/index.php",
   authenticate,
   asyncHandler(async (req, res) => {

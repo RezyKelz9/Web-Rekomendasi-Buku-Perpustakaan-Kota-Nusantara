@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooks, fetchCategories, fetchShelves } from "../../services/libraryApi";
+import { recommendationApi } from "../../services/recommendationApi";
+import { ratingApi } from "../../services/ratingApi";
+import { BookStars } from "../../components/BookStars";
 
 /* ─── Icon map per category ─────────────────────────────────── */
 const categoryIconMap: Record<string, React.ElementType> = {
@@ -19,9 +22,10 @@ const categoryIconMap: Record<string, React.ElementType> = {
 };
 
 /* ─── runtime library data ───────────────────────────────────── */
-const LibraryDataContext = createContext<{ categories: Category[]; shelves: Shelf[] }>({
+const LibraryDataContext = createContext<{ categories: Category[]; shelves: Shelf[]; ratings: Record<string, number> }>({
   categories: [],
   shelves: [],
+  ratings: {},
 });
 
 function useLibraryData() {
@@ -40,10 +44,10 @@ function BookCard({
   onSelect: (b: Book) => void;
   width?: number | null;
 }) {
-  const { categories, shelves } = useLibraryData();
+  const { categories, shelves, ratings } = useLibraryData();
   const cat = categories.find((c) => c.id === book.categoryId);
   const shelf = shelves.find((s) => s.id === book.shelfId);
-  const ratingFull = Math.round(book.rating);
+  const avgRating = ratings[book.id] || 0;
 
   return (
     <div
@@ -95,22 +99,15 @@ function BookCard({
           {book.author}
         </p>
 
-        {/* rating dots – like color swatches */}
-        <div className="flex items-center gap-1 pt-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <span
-              key={i}
-              className="inline-block rounded-full"
-              style={{
-                width: 8,
-                height: 8,
-                backgroundColor: i < ratingFull ? "#0284c7" : "#e0f2fe",
-                outline: i < ratingFull ? "1.5px solid #0284c7" : "1.5px solid #bae6fd",
-              }}
-            />
-          ))}
-          <span className="text-slate-400 text-xs ml-1">{book.rating}</span>
-        </div>
+        {/* rating dari anggota */}
+        {avgRating > 0 ? (
+          <div className="flex items-center gap-1 pt-0.5">
+            <BookStars value={avgRating} size={10} />
+            <span className="text-slate-400 text-xs ml-1">{avgRating.toFixed(1)}</span>
+          </div>
+        ) : (
+          <p className="text-slate-400 text-[10px] pt-0.5">Belum ada rating</p>
+        )}
 
         {/* shelf info – like price row */}
         <div className="flex items-center gap-2 pt-0.5">
@@ -220,21 +217,27 @@ export function Books() {
   const [books, setBooks] = useState<Book[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [shelves, setShelves] = useState<Shelf[]>([]);
+  const [recommendedIds, setRecommendedIds] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   const { addToBookshelf } = useOutletContext<any>();
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [bookList, categoryList, shelfList] = await Promise.all([
+      const [bookList, categoryList, shelfList, recommendations, ratingSummary] = await Promise.all([
         fetchBooks(),
         fetchCategories(),
         fetchShelves(),
+        recommendationApi.list(),
+        ratingApi.summary(),
       ]);
       if (!active) return;
       setBooks(bookList);
       setCategories(categoryList);
       setShelves(shelfList);
+      setRecommendedIds(recommendations);
+      setRatings(ratingSummary);
     })();
     return () => { active = false; };
   }, []);
@@ -265,7 +268,7 @@ export function Books() {
   });
 
   return (
-    <LibraryDataContext.Provider value={{ categories, shelves }}>
+    <LibraryDataContext.Provider value={{ categories, shelves, ratings }}>
     <div className="bg-white min-h-screen -m-4 lg:-m-8 px-6 lg:px-10 pt-8 pb-16">
 
       {/* ── Page title & search ── */}
@@ -305,7 +308,7 @@ export function Books() {
       </div>
 
       {/* ── Category icons – "Shop by category" row ── */}
-      <div className="mb-10">
+      <div data-tour="book-filters" className="mb-10">
         <p className="text-sky-900 text-base mb-4" style={{ fontWeight: 700 }}>
           Jelajahi Kategori
         </p>
@@ -449,7 +452,9 @@ export function Books() {
           <HorizontalSection
             sectionLabel="Pilihan Editor"
             title="Buku Rekomendasi"
-            items={books.filter((b) => b.recommended)}
+            items={recommendedIds.length > 0
+              ? recommendedIds.map((id) => books.find((b) => b.id === id)).filter((b): b is Book => Boolean(b))
+              : books.filter((b) => b.recommended)}
             linkTo="/user/books?category=all"
             onSelect={setSelectedBook}
           />
@@ -543,28 +548,17 @@ export function Books() {
                   {selectedBook.author}
                 </p>
 
-                {/* Rating dots */}
-                <div className="flex items-center gap-1.5 mt-3">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className="inline-block rounded-full"
-                      style={{
-                        width: 10,
-                        height: 10,
-                        backgroundColor:
-                          i < Math.round(selectedBook.rating) ? "#0284c7" : "#e0f2fe",
-                        outline:
-                          i < Math.round(selectedBook.rating)
-                            ? "1.5px solid #0284c7"
-                            : "1.5px solid #bae6fd",
-                      }}
-                    />
-                  ))}
-                  <span className="text-slate-400 text-xs ml-1">
-                    {selectedBook.rating} / 5.0
-                  </span>
-                </div>
+                {/* Rating dari anggota */}
+                {ratings[selectedBook.id] ? (
+                  <div className="flex items-center gap-1.5 mt-3">
+                    <BookStars value={ratings[selectedBook.id]} size={12} />
+                    <span className="text-slate-400 text-xs ml-1">
+                      {ratings[selectedBook.id].toFixed(1)} / 5.0
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-slate-400 text-xs mt-3">Belum ada rating dari anggota</p>
+                )}
 
                 <p className="text-slate-500 text-sm leading-relaxed mt-4 flex-1">
                   {selectedBook.description}
@@ -606,7 +600,7 @@ export function Books() {
             </div>
 
             {/* Action bar */}
-            <div className="border-t border-sky-50 px-6 py-4 flex gap-3">
+            <div data-tour="borrow" className="border-t border-sky-50 px-6 py-4 flex gap-3">
               {selectedBook.available ? (
                 <button
                   onClick={() => addToBookshelf(selectedBook)}
