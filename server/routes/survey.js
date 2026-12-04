@@ -51,6 +51,9 @@ surveyRouter.post(
   "/survey/index.php",
   authenticate,
   asyncHandler(async (req, res) => {
+    if (!req.user.tour_completed_at) {
+      return fail(res, "Selesaikan tur dan pengembalian buku terlebih dahulu.", 422);
+    }
     const data = input(req);
     const answers = Array.isArray(data.answers) ? data.answers : [];
     if (answers.length !== 10 || !answers.every((value) => Number.isInteger(value) && value >= 1 && value <= 5)) {
