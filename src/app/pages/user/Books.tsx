@@ -416,7 +416,7 @@ export function Books() {
           MODE A: Searching / filtered  →  grid
       ══════════════════════════════════════════════════════ */}
       {isFiltered ? (
-        <div>
+        <div data-tour="book-list">
           <div className="flex items-center justify-between mb-6">
             <p className="text-sky-700 text-sm">
               <span style={{ fontWeight: 700 }}>{filtered.length}</span> buku ditemukan
@@ -447,7 +447,7 @@ export function Books() {
         /* ══════════════════════════════════════════════════════
             MODE B: Default  →  Uniqlo-style horizontal rows
         ══════════════════════════════════════════════════════ */
-        <div>
+        <div data-tour="book-list">
           {/* Recommended row */}
           <HorizontalSection
             sectionLabel="Pilihan Editor"

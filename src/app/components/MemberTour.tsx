@@ -42,8 +42,8 @@ const BASE_STEPS: Step[] = [
   },
   {
     route: "/user/books",
-    target: '[data-tour="book-filters"]',
-    title: "Pilih buku sendiri",
+    target: '[data-tour="book-list"]',
+    title: "Koleksi Buku",
     body: "Kamu bebas memilih buku apa saja di halaman ini. Klik sampul buku untuk melihat rak, stok, dan rating, lalu tekan PINJAM BUKU INI. Setelah buku masuk keranjang, tur otomatis lanjut ke cara konfirmasi pinjaman.",
     requires: "cart",
   },
