@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowRight, ChevronLeft, ClipboardCheck, Compass, Loader2 } from "lucide-react";
-import { fetchBooks } from "../services/libraryApi";
 import { loanApi } from "../services/loanApi";
 import { settingsApi } from "../services/settingsApi";
 import type { LibrarySettings } from "../utils/loanUtils";
@@ -13,7 +12,7 @@ interface Step {
   title: string;
   body: string;
   openCart?: boolean;
-  requires?: "loan" | "returned";
+  requires?: "cart" | "loan" | "returned";
 }
 
 const BASE_STEPS: Step[] = [
@@ -44,20 +43,15 @@ const BASE_STEPS: Step[] = [
   {
     route: "/user/books",
     target: '[data-tour="book-filters"]',
-    title: "Jelajahi koleksi",
-    body: "Saring buku berdasarkan kategori atau status Tersedia/Dipinjam.",
+    title: "Pilih buku sendiri",
+    body: "Kamu bebas memilih buku apa saja di halaman ini. Klik sampul buku untuk melihat rak, stok, dan rating, lalu tekan PINJAM BUKU INI. Setelah buku masuk keranjang, tur otomatis lanjut ke cara konfirmasi pinjaman.",
+    requires: "cart",
   },
   {
     route: "/user/books",
-    target: '[data-tour="borrow"]',
-    title: "Detail & pinjam",
-    body: "Klik sampul buku untuk melihat rak, stok, dan rating. Tombol PINJAM BUKU INI memasukkan buku ke rak pinjaman.",
-  },
-  {
-    route: "/user",
     target: '[data-tour="cart-drawer"]',
-    title: "Pinjam buku sekarang",
-    body: "Pilih satu buku, lalu tekan KONFIRMASI PINJAMAN. Pinjaman pertamamu saat tur langsung disetujui, jadi bisa langsung dikembalikan. Lanjut aktif setelah pinjaman benar-benar tercatat.",
+    title: "Konfirmasi pinjaman",
+    body: "Periksa bukunya, lalu tekan KONFIRMASI PINJAMAN. Pinjaman pertamamu saat tur langsung disetujui, jadi bisa langsung dikembalikan. Lanjut aktif setelah pinjaman benar-benar tercatat.",
     openCart: true,
     requires: "loan",
   },
@@ -97,29 +91,27 @@ function selectorFor(target: string) {
 }
 
 export function MemberTour({
+  cartCount,
   onOpenCart,
   onDone,
 }: {
+  cartCount: number;
   onOpenCart: (open: boolean) => void;
   onDone: (goToSurvey: boolean) => Promise<void>;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [index, setIndex] = useState(0);
-  const [sampleId, setSampleId] = useState<string | null>(null);
   const [rates, setRates] = useState<LibrarySettings | null>(null);
   const [taskDone, setTaskDone] = useState(true);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [centered, setCentered] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const autoAdvanced = useRef(false);
 
   useEffect(() => {
     let active = true;
-    void fetchBooks().then((books) => {
-      if (!active) return;
-      setSampleId((books.find((book) => book.available) ?? books[0])?.id ?? null);
-    });
     void settingsApi.fetch().then((value) => {
       if (active) setRates(value);
     });
@@ -136,18 +128,10 @@ export function MemberTour({
 
   const steps = useMemo(
     () =>
-      BASE_STEPS.map((step) => {
-        if (step.target === '[data-tour="fine-rules"]') return { ...step, body: fineBody };
-        if (step.target !== '[data-tour="borrow"]') return step;
-        return sampleId
-          ? { ...step, route: `/user/books?id=${sampleId}` }
-          : {
-              ...step,
-              target: '[data-tour="book-filters"]',
-              body: "Klik salah satu buku untuk melihat detail dan lokasi raknya, lalu tekan PINJAM BUKU INI.",
-            };
-      }),
-    [sampleId, fineBody]
+      BASE_STEPS.map((step) =>
+        step.target === '[data-tour="fine-rules"]' ? { ...step, body: fineBody } : step
+      ),
+    [fineBody]
   );
 
   const step = steps[Math.min(index, steps.length - 1)];
@@ -174,10 +158,14 @@ export function MemberTour({
     return () => onOpenCart(false);
   }, [step.openCart, onOpenCart]);
 
-  // Langkah aksi hanya boleh lanjut setelah pinjaman/pengembalian benar-benar ada di server.
+  // Langkah aksi hanya boleh lanjut setelah buku masuk keranjang / pinjaman & pengembalian tercatat di server.
   useEffect(() => {
     if (!step.requires) {
       setTaskDone(true);
+      return;
+    }
+    if (step.requires === "cart") {
+      setTaskDone(cartCount > 0);
       return;
     }
     let active = true;
@@ -197,7 +185,14 @@ export function MemberTour({
       active = false;
       window.clearInterval(timer);
     };
-  }, [index, step.requires]);
+  }, [index, step.requires, cartCount]);
+
+  // Setelah buku dipilih, tur langsung lanjut ke langkah cara konfirmasi pinjaman.
+  useEffect(() => {
+    if (step.requires !== "cart" || cartCount === 0 || autoAdvanced.current) return;
+    autoAdvanced.current = true;
+    setIndex((value) => value + 1);
+  }, [step.requires, cartCount]);
 
   useEffect(() => {
     let cancelled = false;
@@ -359,7 +354,11 @@ export function MemberTour({
         {!taskDone && (
           <div className="mt-3 flex items-center gap-2 text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2">
             <Loader2 size={14} className="animate-spin flex-shrink-0" />
-            {step.requires === "returned" ? "Menunggu pengembalian tercatat..." : "Menunggu pinjaman tercatat..."}
+            {step.requires === "returned"
+              ? "Menunggu pengembalian tercatat..."
+              : step.requires === "cart"
+                ? "Menunggu buku dipilih..."
+                : "Menunggu pinjaman tercatat..."}
           </div>
         )}
 

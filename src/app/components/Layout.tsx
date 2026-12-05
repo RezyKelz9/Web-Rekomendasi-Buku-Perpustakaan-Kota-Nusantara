@@ -594,6 +594,7 @@ export function Layout() {
 
       {surveyStatus && !surveyStatus.tourCompleted && (
         <MemberTour
+          cartCount={bookshelf.length}
           onOpenCart={setCartOpen}
           onDone={async (goToSurvey) => {
             const completed = await surveyApi.completeTour();
