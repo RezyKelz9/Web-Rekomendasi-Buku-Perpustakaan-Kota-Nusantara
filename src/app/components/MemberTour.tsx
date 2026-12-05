@@ -271,6 +271,14 @@ export function MemberTour({
   let tooltipStyle: CSSProperties;
   if (mobile) {
     tooltipStyle = { left: 12, right: 12, bottom: 12 };
+  } else if (step.target === '[data-tour="book-list"]') {
+    // Taruh panel di bawah agar baris kategori di atas tetap bisa diklik.
+    tooltipStyle = {
+      width: TOOLTIP_WIDTH,
+      left: "50%",
+      bottom: 16,
+      transform: "translateX(-50%)",
+    };
   } else if (!rect || centered) {
     tooltipStyle = {
       width: TOOLTIP_WIDTH,
