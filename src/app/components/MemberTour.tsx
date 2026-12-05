@@ -272,13 +272,8 @@ export function MemberTour({
   if (mobile) {
     tooltipStyle = { left: 12, right: 12, bottom: 12 };
   } else if (step.target === '[data-tour="book-list"]') {
-    // Taruh panel di bawah agar baris kategori di atas tetap bisa diklik.
-    tooltipStyle = {
-      width: TOOLTIP_WIDTH,
-      left: "50%",
-      bottom: 16,
-      transform: "translateX(-50%)",
-    };
+    // Tempel di kanan bawah agar tidak menutupi modal detail buku maupun baris kategori.
+    tooltipStyle = { width: TOOLTIP_WIDTH, right: 16, bottom: 16 };
   } else if (!rect || centered) {
     tooltipStyle = {
       width: TOOLTIP_WIDTH,
