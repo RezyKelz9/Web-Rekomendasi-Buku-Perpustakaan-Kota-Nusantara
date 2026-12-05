@@ -137,21 +137,13 @@ export function MemberTour({
   const step = steps[Math.min(index, steps.length - 1)];
   const isLast = index === steps.length - 1;
 
-  // Tur mengunci halaman; tombol back browser dikembalikan ke langkah aktif.
+  // Tur mengunci halaman; query di halaman yang sama tetap bebas (mis. filter kategori).
   useEffect(() => {
     if (finishing) return;
-    if (location.pathname + location.search !== step.route) {
+    if (location.pathname !== step.route.split("?")[0]) {
       navigate(step.route, { replace: true });
     }
-  }, [location.pathname, location.search, step.route, navigate, finishing]);
-
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
+  }, [location.pathname, step.route, navigate, finishing]);
 
   useEffect(() => {
     onOpenCart(Boolean(step.openCart));
@@ -208,7 +200,9 @@ export function MemberTour({
       if (cancelled) return;
       const element = document.querySelector(selector);
       if (element) {
-        element.scrollIntoView({ block: "center", behavior: "smooth" });
+        // Daftar buku lebih tinggi dari layar: jangan digulir ke tengah, biar kategori di atas tetap terjangkau.
+        const block: ScrollLogicalPosition = step.target === '[data-tour="book-list"]' ? "nearest" : "center";
+        element.scrollIntoView({ block, behavior: "smooth" });
         settle = window.setTimeout(() => {
           if (!cancelled) setRect(element.getBoundingClientRect());
         }, 350);
