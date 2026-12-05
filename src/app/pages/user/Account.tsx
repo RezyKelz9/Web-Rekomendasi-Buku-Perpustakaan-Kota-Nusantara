@@ -295,6 +295,7 @@ export function Account() {
               return (
                 <div
                   key={loan.id}
+                  data-tour="return-book"
                   className={`bg-white rounded-2xl border shadow-sm p-5 ${remainingDays <= 3 ? "border-rose-200" : "border-sky-100"}`}
                 >
                   <div className="flex gap-4">
@@ -361,7 +362,6 @@ export function Account() {
                       {loan.status === "Dipinjam" && (
                         <div className="mt-3">
                           <button
-                            data-tour="return-book"
                             onClick={() => handleReturnBook(loan.id)}
                             className="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 text-white text-xs rounded-xl hover:bg-sky-700 transition-colors"
                             style={{ fontWeight: 600 }}
