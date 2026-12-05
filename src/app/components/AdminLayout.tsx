@@ -16,6 +16,7 @@ import {
   ChevronRight,
   History,
   Database,
+  ClipboardList,
 } from "lucide-react";
 
 const adminNavItems = [
@@ -26,6 +27,7 @@ const adminNavItems = [
   { to: "/admin/shelves", label: "Rak Buku", icon: Library },
   { to: "/admin/categories", label: "Kategori", icon: Layers },
   { to: "/admin/reports", label: "Laporan", icon: BarChart },
+  { to: "/admin/survey", label: "Survei SUS", icon: ClipboardList },
   { to: "/admin/settings", label: "Pengaturan", icon: Settings },
   { to: "/admin/history", label: "Riwayat", icon: History },
   { to: "/admin/migrate-local", label: "Migrasi Data Lama", icon: Database },

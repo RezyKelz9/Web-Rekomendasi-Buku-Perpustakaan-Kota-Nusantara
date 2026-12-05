@@ -22,6 +22,7 @@ import { AdminLoans } from "./pages/admin/Loans";
 import { AdminShelves } from "./pages/admin/Shelves";
 import { AdminCategories } from "./pages/admin/Categories";
 import { AdminReports } from "./pages/admin/Reports";
+import { AdminSurvey } from "./pages/admin/Survey";
 import { AdminSettings } from "./pages/admin/Settings";
 import { AdminHistory } from "./pages/admin/History";
 import { MigrateLocal } from "./pages/admin/MigrateLocal";
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
               { path: "shelves", Component: AdminShelves },
               { path: "categories", Component: AdminCategories },
               { path: "reports", Component: AdminReports },
+              { path: "survey", Component: AdminSurvey },
               { path: "settings", Component: AdminSettings },
               { path: "history", Component: AdminHistory },
               { path: "migrate-local", Component: MigrateLocal },

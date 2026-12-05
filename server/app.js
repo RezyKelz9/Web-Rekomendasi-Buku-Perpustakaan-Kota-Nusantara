@@ -69,6 +69,7 @@ const PHP_ALIASES = new Map([
   ["/api/recommendations", "/api/recommendations/index.php"],
   ["/api/survey", "/api/survey/index.php"],
   ["/api/tour-complete", "/api/survey/tour-complete.php"],
+  ["/api/survey-results", "/api/survey/results.php"],
 ]);
 
 app.use((req, _res, next) => {

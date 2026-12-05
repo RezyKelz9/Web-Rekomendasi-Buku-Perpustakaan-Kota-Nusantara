@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { pool } from "../db.js";
-import { authenticate } from "../auth.js";
+import { authenticate, requireAdmin } from "../auth.js";
 import { asyncHandler, fail, handleDatabaseError, input, respond } from "../http.js";
 import { susScore } from "../helpers.js";
 
@@ -23,6 +23,21 @@ surveyRouter.get(
         ...(row ? { answers: row.answers, score: Number(row.score), createdAt: row.created_at } : {}),
       },
     });
+  })
+);
+
+surveyRouter.get(
+  "/survey/results.php",
+  authenticate,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const result = await pool.query(
+      `SELECT s.id, u.nama_lengkap, u.email, u.jenis_anggota, s.answers, s.score, s.created_at
+       FROM sus_responses s
+       JOIN users u ON u.id = s.user_id
+       ORDER BY s.created_at DESC`
+    );
+    respond(res, { success: true, data: result.rows });
   })
 );
 
