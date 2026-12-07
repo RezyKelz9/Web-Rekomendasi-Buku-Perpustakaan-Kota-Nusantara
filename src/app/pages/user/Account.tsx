@@ -525,25 +525,27 @@ export function Account() {
               <ClipboardCheck size={18} className="text-sky-600" />
               <h3 className="text-sky-900" style={{ fontWeight: 700 }}>Penilaian Aplikasi</h3>
             </div>
-            <p className="text-sky-500 text-sm mb-4">
-              Bantu kami menilai kemudahan penggunaan aplikasi lewat 10 pertanyaan singkat.
-            </p>
             {surveyResponded ? (
               <p className="flex items-center gap-2 text-emerald-700 text-sm">
                 <CheckCircle size={15} className="flex-shrink-0" />
                 Terima kasih telah memberikan penilaian terhadap aplikasi kami.
               </p>
             ) : (
-              <button
-                onClick={() => navigate("/user/survey")}
-                className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-100 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <ClipboardCheck size={15} className="text-sky-500" />
-                  Beri penilaian aplikasi
-                </span>
-                <span className="text-sky-400">→</span>
-              </button>
+              <>
+                <p className="text-sky-500 text-sm mb-4">
+                  Bantu kami menilai kemudahan penggunaan aplikasi lewat 10 pertanyaan singkat.
+                </p>
+                <button
+                  onClick={() => navigate("/user/survey")}
+                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-100 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <ClipboardCheck size={15} className="text-sky-500" />
+                    Beri penilaian aplikasi
+                  </span>
+                  <span className="text-sky-400">→</span>
+                </button>
+              </>
             )}
           </div>
 
