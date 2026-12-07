@@ -28,6 +28,12 @@ export function AdminLoans() {
       setLoans(loanData);
       setSettings(librarySettings);
     })();
+
+    // Polling: transaksi baru dari member muncul tanpa refresh manual.
+    const refresh = setInterval(() => {
+      void loanApi.list().then(setLoans);
+    }, 10_000);
+    return () => clearInterval(refresh);
   }, []);
 
   const loansWithFine = useMemo(() => {

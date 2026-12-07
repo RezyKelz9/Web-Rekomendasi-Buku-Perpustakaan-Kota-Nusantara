@@ -111,7 +111,7 @@ function BookCard({
 
         {/* shelf info – like price row */}
         <div className="flex items-center gap-2 pt-0.5">
-          <span className="text-slate-300 text-xs line-through">{book.year}</span>
+          <span className="text-slate-300 text-xs">{book.year}</span>
           <span className="text-sky-700 text-sm" style={{ fontWeight: 700 }}>
             {shelf?.name}
           </span>
