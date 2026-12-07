@@ -295,7 +295,7 @@ function BookFormModal({
               <label className="text-slate-400 text-xs uppercase tracking-wide" style={{ fontWeight: 600 }}>
                 Posisi Rak
               </label>
-              <div className="grid grid-cols-4 gap-3 mt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1">
                 <div>
                   <p className="text-slate-500 text-[11px] mb-1">Jenis</p>
                   <input
