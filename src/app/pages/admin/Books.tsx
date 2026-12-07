@@ -435,7 +435,7 @@ function BookFormModal({
                 onChange={(e) => set("recommended", e.target.checked)}
                 className="w-4 h-4 accent-amber-500"
               />
-              <span className="text-sm text-slate-300">Buku Favorit (denda tambahan)</span>
+              <span className="text-sm text-slate-300">Buku Favorit</span>
             </label>
           </div>
 
