@@ -84,6 +84,8 @@ async function request<T>(
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = getAuthToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
+  const deviceToken = localStorage.getItem("perpus_admin_device");
+  if (deviceToken) headers["X-Admin-Device"] = deviceToken;
 
   try {
     const res = await fetch(url, {

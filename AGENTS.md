@@ -27,12 +27,13 @@ npm run build          # build produksi
 
 `.env` disalin dari `.env.example` (`VITE_API_URL`, `API_PORT`, `FRONTEND_ORIGIN`,
 `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `NEON_DATABASE_URL`,
-`VITE_IDLE_TIMEOUT_MINUTES`).
+`VITE_IDLE_TIMEOUT_MINUTES`, `ADMIN_DEVICE_TOKENS`).
 Restart API setelah ubah `.env`.
 
 ## Aturan proyek
 
-- Tanpa fallback localStorage — semua data lewat API.
+- Tanpa fallback localStorage — semua data lewat API. (Pengecualian: token
+  perangkat admin `perpus_admin_device` memang disimpan di localStorage browser.)
 - Path API diakhiri `/index.php` (mis. `books/index.php`).
 - Frontend memanggil path API **tanpa ekstensi** (mis. `books`, `login`) karena
   Vercel memblokir `.php`. `server/app.js` memetakan alias ke route `.php` lama.

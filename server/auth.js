@@ -1,6 +1,20 @@
 import { pool } from "./db.js";
 import { fail } from "./http.js";
 
+// shortcut: env kosong berarti pembatasan perangkat mati (untuk dev); isi di produksi.
+const adminDeviceTokens = () =>
+  String(process.env.ADMIN_DEVICE_TOKENS || "")
+    .split(",")
+    .map((token) => token.trim())
+    .filter(Boolean);
+
+export function isAdminDeviceAllowed(req) {
+  const allowed = adminDeviceTokens();
+  if (allowed.length === 0) return true;
+  const token = String(req.headers["x-admin-device"] || "").trim();
+  return token.length > 0 && allowed.includes(token);
+}
+
 export async function authenticate(req, res, next) {
   const header = req.headers.authorization || "";
   const match = header.match(/^Bearer\s+(.+)$/i);
@@ -12,6 +26,9 @@ export async function authenticate(req, res, next) {
   );
   const user = result.rows[0];
   if (!user) return fail(res, "Token tidak valid atau sesi telah berakhir.", 401);
+  if (user.role === "admin" && !isAdminDeviceAllowed(req)) {
+    return fail(res, "Perangkat ini belum terdaftar untuk akses admin.", 403);
+  }
   req.user = user;
   next();
 }

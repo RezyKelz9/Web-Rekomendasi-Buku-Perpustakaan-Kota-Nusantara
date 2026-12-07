@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { pool, withTransaction } from "../db.js";
-import { authenticate } from "../auth.js";
+import { authenticate, isAdminDeviceAllowed } from "../auth.js";
 import { asyncHandler, fail, handleDatabaseError, input, respond } from "../http.js";
 import { DOSEN_EMAIL_DOMAIN, generateMemberCode, generateToken, isDosenAccount, isDosenEmail, publicUser } from "../helpers.js";
 
@@ -21,6 +21,9 @@ authRouter.post(
     }
     if (user.status !== "active") {
       return fail(res, "Akun belum aktif atau diblokir.", 403);
+    }
+    if (user.role === "admin" && !isAdminDeviceAllowed(req)) {
+      return fail(res, "Perangkat ini belum terdaftar untuk akses admin.", 403);
     }
     if (data.requiredRole === "admin" && user.role !== "admin") {
       return fail(res, "Akun ini bukan administrator. Gunakan portal anggota untuk masuk.", 403);
