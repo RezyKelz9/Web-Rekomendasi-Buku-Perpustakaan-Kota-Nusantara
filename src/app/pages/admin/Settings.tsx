@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { SlidersHorizontal, Shield, Users, Save, CheckCircle2, Heart, Clock, Fingerprint } from "lucide-react";
+import { SlidersHorizontal, Shield, Users, Save, CheckCircle2, Clock, Fingerprint } from "lucide-react";
 import type { LibrarySettings } from "../../utils/loanUtils";
 import { DEFAULT_SETTINGS, settingsApi } from "../../services/settingsApi";
 import { passkeyApi, passkeysSupported } from "../../services/passkeyApi";
@@ -191,10 +191,9 @@ export function AdminSettings() {
           {/* Section 3: Denda Buku Favorit */}
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Heart size={18} className="text-rose-400" />
               <h2 className="text-lg font-bold text-white">Denda Buku Favorit</h2>
             </div>
-            <p className="text-slate-500 text-xs mb-4 ml-7">Denda tambahan per hari untuk buku berlabel "Favorit" (ditambah ke denda anggota)</p>
+            <p className="text-slate-500 text-xs mb-4">Denda tambahan per hari untuk buku berlabel "Favorit" (ditambah ke denda anggota)</p>
             <div className="rounded-2xl bg-slate-800/50 border border-white/5 p-4 max-w-sm">
               <label className="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Tambahan Denda Buku Favorit</label>
               <div className="flex items-center gap-2">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { CheckCircle2, XCircle, FileText, Search, Heart } from "lucide-react";
+import { CheckCircle2, XCircle, FileText, Search } from "lucide-react";
 import { calculateFine, getOverdueDays, DEFAULT_SETTINGS } from "../../utils/loanUtils";
 import type { LoanRecord, LibrarySettings } from "../../utils/loanUtils";
 import { loanApi } from "../../services/loanApi";
@@ -174,7 +174,7 @@ export function AdminLoans() {
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-white">{loan.title}</span>
                       {loan.isFavorite && (
-                        <Heart size={12} className="text-rose-400 fill-rose-400 flex-shrink-0" />
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 flex-shrink-0">Favorit</span>
                       )}
                     </div>
                   </td>
