@@ -68,9 +68,21 @@ export function buildRecommendations({ ratings, books, borrowedBookIds, userId, 
     .map((item) => String(item.id));
 
   if (ids.length === 0) {
+    // Cold start: urutkan dari rata-rata rating nyata, bukan flag statis.
+    const stats = new Map();
+    for (const row of ratings) {
+      const stat = stats.get(row.book_id) || { sum: 0, count: 0 };
+      stat.sum += Number(row.rating);
+      stat.count += 1;
+      stats.set(row.book_id, stat);
+    }
     ids = books
-      .filter((b) => b.recommended && !seen.has(b.id))
-      .sort((a, b) => Number(b.rating) - Number(a.rating))
+      .filter((b) => !seen.has(b.id) && stats.has(b.id))
+      .sort((a, b) => {
+        const left = stats.get(a.id);
+        const right = stats.get(b.id);
+        return right.sum / right.count - left.sum / left.count || right.count - left.count;
+      })
       .slice(0, limit)
       .map((b) => String(b.id));
   }
@@ -88,7 +100,7 @@ recommendationsRouter.get(
            FROM ratings r
            JOIN loans l ON l.id = r.loan_id`
         ),
-        pool.query("SELECT id, title, rating, recommended FROM books ORDER BY id"),
+        pool.query("SELECT id FROM books ORDER BY id"),
         pool.query("SELECT DISTINCT book_id FROM loans WHERE user_id = $1", [req.user.id]),
       ]);
 

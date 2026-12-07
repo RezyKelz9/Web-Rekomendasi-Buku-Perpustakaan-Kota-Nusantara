@@ -366,16 +366,6 @@ function BookFormModal({
               />
               <span className="text-sm text-slate-300">Tersedia untuk dipinjam</span>
             </label>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.recommended}
-                onChange={(e) => set("recommended", e.target.checked)}
-                className="w-4 h-4 accent-blue-500"
-              />
-              <span className="text-sm text-slate-300">Tandai sebagai rekomendasi</span>
-            </label>
           </div>
 
           {/* Error */}

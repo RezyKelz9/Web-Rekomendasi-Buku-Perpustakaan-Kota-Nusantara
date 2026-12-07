@@ -450,11 +450,11 @@ export function Books() {
         <div data-tour="book-list">
           {/* Recommended row */}
           <HorizontalSection
-            sectionLabel="Pilihan Editor"
+            sectionLabel="Untukmu"
             title="Buku Rekomendasi"
-            items={recommendedIds.length > 0
-              ? recommendedIds.map((id) => books.find((b) => b.id === id)).filter((b): b is Book => Boolean(b))
-              : books.filter((b) => b.recommended)}
+            items={recommendedIds
+              .map((id) => books.find((b) => b.id === id))
+              .filter((b): b is Book => Boolean(b))}
             linkTo="/user/books?category=all"
             onSelect={setSelectedBook}
           />

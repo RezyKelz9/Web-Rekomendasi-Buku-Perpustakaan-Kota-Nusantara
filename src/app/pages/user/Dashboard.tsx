@@ -40,9 +40,9 @@ export function Dashboard() {
     return () => { active = false; };
   }, []);
 
-  const recommended = recommendedIds.length > 0
-    ? recommendedIds.map((id) => books.find((b) => b.id === id)).filter((b): b is Book => Boolean(b))
-    : books.filter((b) => b.recommended);
+  const recommended = recommendedIds
+    .map((id) => books.find((b) => b.id === id))
+    .filter((b): b is Book => Boolean(b));
   const available = books.filter((b) => b.available);
   const catCounts = books.reduce<Record<string, number>>((counts, book) => {
     counts[book.categoryId] = (counts[book.categoryId] || 0) + 1;
@@ -103,6 +103,11 @@ export function Dashboard() {
             Lihat semua <ArrowRight size={14} />
           </Link>
         </div>
+        {recommended.length === 0 ? (
+          <p className="text-slate-400 text-sm">
+            Belum ada rekomendasi. Beri rating pada buku yang sudah kamu baca agar kami bisa menyarankan buku lain.
+          </p>
+        ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {recommended.map((book) => {
             const category = categories.find((c) => c.id === book.categoryId);
@@ -144,6 +149,7 @@ export function Dashboard() {
             );
           })}
         </div>
+        )}
       </div>
 
       <div>

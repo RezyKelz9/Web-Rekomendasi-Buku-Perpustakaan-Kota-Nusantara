@@ -39,7 +39,7 @@ const BASE_STEPS: Step[] = [
     route: "/user",
     target: '[data-tour="recommended"]',
     title: "Buku rekomendasi",
-    body: "Rekomendasi dipilih dari rating dan pola peminjaman anggota lain.",
+    body: "Rekomendasi dipilih dari rating nyata yang diberikan anggota.",
   },
   {
     route: "/user/books",
