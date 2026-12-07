@@ -491,15 +491,14 @@ export function Books() {
           onClick={() => setSelectedBook(null)}
         >
           <div
-            className="bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl"
+            className="bg-white w-full max-w-2xl max-h-[92vh] shadow-2xl flex flex-col max-sm:overflow-y-auto sm:h-[480px] sm:overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal hero */}
-            <div className="flex flex-col sm:flex-row">
+            <div className="flex flex-col sm:flex-row sm:flex-1 sm:min-h-0">
               {/* Cover */}
               <div
-                className="sm:w-56 flex-shrink-0 bg-sky-50 relative"
-                style={{ aspectRatio: "3/4" }}
+                className="sm:w-60 flex-shrink-0 bg-sky-50 relative max-sm:aspect-[3/4]"
               >
                 <img
                   src={selectedBook.cover}
@@ -517,7 +516,7 @@ export function Books() {
               </div>
 
               {/* Info panel */}
-              <div className="flex-1 p-6 flex flex-col">
+              <div className="flex-1 p-6 flex flex-col sm:min-h-0 sm:overflow-y-auto">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <div>
                     <span
@@ -560,12 +559,12 @@ export function Books() {
                   <p className="text-slate-400 text-xs mt-3">Belum ada rating dari anggota</p>
                 )}
 
-                <p className="text-slate-500 text-sm leading-relaxed mt-4 flex-1">
+                <p className="text-slate-500 text-sm leading-relaxed mt-4 pr-2 sm:max-h-36 sm:overflow-y-auto">
                   {selectedBook.description}
                 </p>
 
                 {/* Meta grid */}
-                <div className="grid grid-cols-2 gap-2 mt-4">
+                <div className="grid grid-cols-2 gap-2 mt-auto pt-4">
                   {[
                     { icon: BookOpen, label: "Halaman", value: `${selectedBook.pages} hal` },
                     { icon: Calendar, label: "Tahun", value: selectedBook.year.toString() },
@@ -600,7 +599,7 @@ export function Books() {
             </div>
 
             {/* Action bar */}
-            <div data-tour="borrow" className="border-t border-sky-50 px-6 py-4 flex gap-3">
+            <div data-tour="borrow" className="border-t border-sky-50 px-6 py-4 flex gap-3 shrink-0 bg-white">
               {selectedBook.available ? (
                 <button
                   onClick={() => addToBookshelf(selectedBook)}
