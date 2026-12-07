@@ -1,3 +1,14 @@
 @import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+
+/* Dropdown native di area admin: latar gelap + opsi terang agar terbaca. */
+.admin-theme select {
+  color-scheme: dark;
+  background-color: rgb(30 41 59 / 0.7);
+}
+
+.admin-theme select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}

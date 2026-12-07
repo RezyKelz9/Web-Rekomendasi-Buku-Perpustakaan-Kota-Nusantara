@@ -91,7 +91,7 @@ export function RegisterAdmin() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div className="admin-theme min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-white/10">
           {/* Header Admin */}

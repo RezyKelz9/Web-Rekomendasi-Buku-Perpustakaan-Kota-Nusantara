@@ -50,7 +50,7 @@ export function AdminLayout() {
   const userInitial = user.namaLengkap?.charAt(0).toUpperCase() ?? "A";
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="admin-theme min-h-screen bg-slate-950 flex">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
