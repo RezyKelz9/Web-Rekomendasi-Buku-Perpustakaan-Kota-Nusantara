@@ -237,7 +237,7 @@ export function Categories() {
               <div className="space-y-3">
                 {getBooksInCategory(selectedCategory.id).map((book) => (
                   <div key={book.id} className="flex items-center gap-3 p-3 bg-sky-50 rounded-xl">
-                    <img src={book.cover} alt={book.title} className="w-10 h-12 object-cover rounded-lg flex-shrink-0" />
+                    <img src={book.cover} alt={book.title} className="w-10 aspect-[3/4] object-cover rounded-lg flex-shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sky-900 text-sm truncate" style={{ fontWeight: 600 }}>{book.title}</p>
                       <p className="text-sky-500 text-xs">{book.author} · {book.year}</p>

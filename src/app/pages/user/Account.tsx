@@ -299,7 +299,7 @@ export function Account() {
                   className={`bg-white rounded-2xl border shadow-sm p-5 ${remainingDays <= 3 ? "border-rose-200" : "border-sky-100"}`}
                 >
                   <div className="flex gap-4">
-                    <img src={loan.cover} alt={loan.title} className="w-16 h-20 object-cover rounded-xl flex-shrink-0" />
+                    <img src={loan.cover} alt={loan.title} className="w-16 aspect-[3/4] self-start object-cover rounded-xl flex-shrink-0" />
                     <div className="flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -381,6 +381,26 @@ export function Account() {
                           </button>
                         </div>
                       )}
+                      {loan.status === "Dikembalikan" && user && (
+                        <div data-tour="rate-book" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-sky-50 px-3 py-2">
+                          <span className="text-sky-600 text-xs" style={{ fontWeight: 600 }}>
+                            Beri rating buku ini:
+                          </span>
+                          <RatingWidget
+                            userId={user.id}
+                            loanId={loan.id}
+                            initialRating={ratings[loan.id] ?? null}
+                            onRate={async (rating) => {
+                              const ok = await ratingApi.submit(loan.id, user.id, rating);
+                              if (ok) {
+                                setRatings((prev) => ({ ...prev, [loan.id]: rating }));
+                                await loadAccountData();
+                              }
+                            }}
+                            size={16}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -455,19 +475,21 @@ export function Account() {
                     )}
                   </div>
                   {loan.status === "Selesai" && user ? (
-                    <RatingWidget
-                      userId={user.id}
-                      loanId={loan.id}
-                      initialRating={ratings[loan.id] ?? null}
-                      onRate={async (rating) => {
-                        const ok = await ratingApi.submit(loan.id, user.id, rating);
-                        if (ok) {
-                          setRatings((prev) => ({ ...prev, [loan.id]: rating }));
-                          await loadAccountData();
-                        }
-                      }}
-                      size={14}
-                    />
+                    <div data-tour="rate-book">
+                      <RatingWidget
+                        userId={user.id}
+                        loanId={loan.id}
+                        initialRating={ratings[loan.id] ?? null}
+                        onRate={async (rating) => {
+                          const ok = await ratingApi.submit(loan.id, user.id, rating);
+                          if (ok) {
+                            setRatings((prev) => ({ ...prev, [loan.id]: rating }));
+                            await loadAccountData();
+                          }
+                        }}
+                        size={14}
+                      />
+                    </div>
                   ) : null}
                 </div>
               ))

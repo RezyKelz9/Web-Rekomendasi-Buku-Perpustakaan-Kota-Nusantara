@@ -504,7 +504,7 @@ export function Layout() {
                       <img
                         src={book.cover}
                         alt={book.title}
-                        className="w-16 h-20 object-cover rounded-lg shadow-sm"
+                        className="w-16 aspect-[3/4] self-start object-cover rounded-lg shadow-sm"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-sky-900 text-sm font-bold truncate pr-6">{book.title}</p>

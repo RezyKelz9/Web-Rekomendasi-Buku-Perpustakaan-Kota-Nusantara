@@ -113,7 +113,7 @@ export function Dashboard() {
                 to={`/user/books?id=${book.id}&category=${book.categoryId}`}
                 className="bg-white rounded-2xl overflow-hidden shadow-sm border border-sky-100 hover:shadow-md transition-all hover:-translate-y-1 group"
               >
-                <div className="relative h-36 overflow-hidden">
+                <div className="relative aspect-[3/4] overflow-hidden">
                   <img
                     src={book.cover}
                     alt={book.title}

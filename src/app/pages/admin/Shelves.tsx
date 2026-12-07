@@ -493,7 +493,7 @@ export function AdminShelves() {
                 <div className="space-y-2">
                   {getBooksOnShelf(selectedShelf.id).map((book) => (
                     <div key={book.id} className="flex items-center gap-3 p-3 bg-blue-500/10 rounded-xl">
-                      <img src={book.cover} alt={book.title} className="w-10 h-12 object-cover rounded-lg flex-shrink-0" />
+                      <img src={book.cover} alt={book.title} className="w-10 aspect-[3/4] object-cover rounded-lg flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-white text-sm truncate" style={{ fontWeight: 600 }}>{book.title}</p>
                         <p className="text-slate-400 text-xs truncate">{book.author}</p>

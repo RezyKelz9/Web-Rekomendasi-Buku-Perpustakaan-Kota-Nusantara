@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowRight, ChevronLeft, ClipboardCheck, Compass, Loader2 } from "lucide-react";
 import { loanApi } from "../services/loanApi";
+import { ratingApi } from "../services/ratingApi";
 import { settingsApi } from "../services/settingsApi";
 import type { LibrarySettings } from "../utils/loanUtils";
 
@@ -12,7 +13,7 @@ interface Step {
   title: string;
   body: string;
   openCart?: boolean;
-  requires?: "cart" | "loan" | "returned";
+  requires?: "cart" | "loan" | "returned" | "rated";
 }
 
 const BASE_STEPS: Step[] = [
@@ -73,6 +74,13 @@ const BASE_STEPS: Step[] = [
     title: "Kembalikan buku",
     body: "Buka tab Pinjaman Aktif, lalu tekan Kembalikan Buku pada pinjamanmu. Lanjut aktif setelah pengembalian benar-benar tercatat di server.",
     requires: "returned",
+  },
+  {
+    route: "/user/account?tab=loans",
+    target: '[data-tour="rate-book"]',
+    title: "Beri rating",
+    body: "Beri rating 1–5 bintang untuk buku yang baru kamu kembalikan. Rating membantu anggota lain menemukan buku yang cocok. Lanjut aktif setelah rating tersimpan.",
+    requires: "rated",
   },
   {
     route: "/user/loan-info",
@@ -165,10 +173,21 @@ export function MemberTour({
     const check = async () => {
       const loans = await loanApi.list();
       if (!active) return;
-      const done =
-        step.requires === "returned"
-          ? loans.some((loan) => loan.status === "Dikembalikan" || loan.status === "Selesai")
-          : loans.length > 0;
+      let done = false;
+      if (step.requires === "rated") {
+        const returned =
+          loans.find((loan) => loan.status === "Dikembalikan") ??
+          loans.find((loan) => loan.status === "Selesai");
+        if (returned) {
+          const ratings = await ratingApi.list();
+          if (!active) return;
+          done = ratings.some((rating) => `LOAN-${rating.loan_id}` === returned.id);
+        }
+      } else if (step.requires === "returned") {
+        done = loans.some((loan) => loan.status === "Dikembalikan" || loan.status === "Selesai");
+      } else {
+        done = loans.length > 0;
+      }
       if (done) setTaskDone(true);
     };
     void check();
@@ -351,11 +370,13 @@ export function MemberTour({
         {!taskDone && (
           <div className="mt-3 flex items-center gap-2 text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2">
             <Loader2 size={14} className="animate-spin flex-shrink-0" />
-            {step.requires === "returned"
-              ? "Menunggu pengembalian tercatat..."
-              : step.requires === "cart"
-                ? "Menunggu buku dipilih..."
-                : "Menunggu pinjaman tercatat..."}
+            {step.requires === "rated"
+              ? "Menunggu rating diberikan..."
+              : step.requires === "returned"
+                ? "Menunggu pengembalian tercatat..."
+                : step.requires === "cart"
+                  ? "Menunggu buku dipilih..."
+                  : "Menunggu pinjaman tercatat..."}
           </div>
         )}
 
