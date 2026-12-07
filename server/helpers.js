@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 export function publicUser(user) {
   if (!user) return null;
-  const { password_hash, ...rest } = user;
+  const { password_hash, alamat, ...rest } = user;
   return rest;
 }
 

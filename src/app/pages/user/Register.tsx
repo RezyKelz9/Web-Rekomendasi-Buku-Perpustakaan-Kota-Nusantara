@@ -18,7 +18,6 @@ export function Register() {
     email: "",
     password: "",
     nomorHP: "",
-    alamat: "",
     jenisAnggota: "",
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -28,7 +27,7 @@ export function Register() {
   const currentYear = new Date().getFullYear();
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
@@ -52,7 +51,6 @@ export function Register() {
     if (form.password.length < 6) return "Password minimal 6 karakter.";
     if (!form.nomorHP.trim()) return "Nomor HP wajib diisi.";
     if (!/^[0-9+\s-]{8,15}$/.test(form.nomorHP)) return "Nomor HP tidak valid.";
-    if (!form.alamat.trim()) return "Alamat wajib diisi.";
     if (!form.jenisAnggota) return "Jenis Anggota wajib dipilih.";
     return null;
   };
@@ -176,21 +174,6 @@ export function Register() {
                   onChange={handleChange}
                   placeholder="08xxxxxxxxxx"
                   className="w-full px-4 py-3 bg-sky-50 border border-sky-200 rounded-xl text-sm text-sky-900 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition"
-                />
-              </div>
-
-              {/* Alamat */}
-              <div>
-                <label className="block text-sky-900 text-sm font-semibold mb-1.5">
-                  Alamat
-                </label>
-                <textarea
-                  name="alamat"
-                  value={form.alamat}
-                  onChange={handleChange}
-                  placeholder="Masukkan alamat lengkap"
-                  rows={2}
-                  className="w-full px-4 py-3 bg-sky-50 border border-sky-200 rounded-xl text-sm text-sky-900 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition resize-none"
                 />
               </div>
 

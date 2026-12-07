@@ -7,7 +7,6 @@ export type ApiUser = {
   email: string;
   username?: string;
   nip?: string;
-  alamat?: string;
   nomor_hp?: string;
   jenis_anggota?: string;
   membership_type?: string;

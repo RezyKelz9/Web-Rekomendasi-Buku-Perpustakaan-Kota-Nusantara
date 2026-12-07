@@ -9,7 +9,6 @@ interface Member {
   username?: string;
   nip?: string;
   nomor_hp?: string;
-  alamat?: string;
   jenis_anggota?: string;
   membership_type?: string;
   member_code?: string;

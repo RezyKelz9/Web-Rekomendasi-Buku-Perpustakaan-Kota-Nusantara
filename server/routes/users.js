@@ -8,7 +8,7 @@ import { logActivity, normalizeText } from "../helpers.js";
 export const usersRouter = Router();
 
 const USER_FIELDS = `
-  id, nama_lengkap, email, username, nip, nomor_hp, alamat, jenis_anggota,
+  id, nama_lengkap, email, username, nip, nomor_hp, jenis_anggota,
   membership_type, role, status, member_code, created_at
 `;
 
@@ -45,7 +45,6 @@ usersRouter.put(
     const fieldMap = {
       namaLengkap: "nama_lengkap",
       nomorHP: "nomor_hp",
-      alamat: "alamat",
       email: "email",
       username: "username",
       nip: "nip",

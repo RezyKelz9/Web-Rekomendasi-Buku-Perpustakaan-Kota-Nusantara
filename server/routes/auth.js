@@ -71,16 +71,15 @@ authRouter.post(
         const passwordHash = await bcrypt.hash(password, 10);
         const inserted = await client.query(
           `INSERT INTO users
-             (nama_lengkap, email, password_hash, nomor_hp, alamat, jenis_anggota,
+             (nama_lengkap, email, password_hash, nomor_hp, jenis_anggota,
               membership_type, role, status)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'member', 'active')
+           VALUES ($1, $2, $3, $4, $5, $6, 'member', 'active')
            RETURNING *`,
           [
             namaLengkap,
             email,
             passwordHash,
             data.nomorHP || null,
-            data.alamat || null,
             jenisAnggota,
             membershipType,
           ]
@@ -89,7 +88,7 @@ authRouter.post(
         const memberCode = await generateMemberCode(client, jenisAnggota, "member");
         const updated = await client.query(
           `UPDATE users SET member_code = $1 WHERE id = $2
-           RETURNING id, nama_lengkap, email, username, nip, alamat, nomor_hp,
+           RETURNING id, nama_lengkap, email, username, nip, nomor_hp,
                      jenis_anggota, membership_type, role, status, member_code, created_at`,
           [memberCode, created.id]
         );
@@ -128,9 +127,9 @@ authRouter.post(
         const passwordHash = await bcrypt.hash(String(data.password), 10);
         const inserted = await client.query(
           `INSERT INTO users
-             (nama_lengkap, email, username, nip, password_hash, nomor_hp, alamat,
+             (nama_lengkap, email, username, nip, password_hash, nomor_hp,
               jenis_anggota, role, status)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'active')
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active')
            RETURNING *`,
           [
             String(data.namaLengkap).trim(),
@@ -139,7 +138,6 @@ authRouter.post(
             String(data.nip).trim(),
             passwordHash,
             data.nomorHP || null,
-            data.alamat || "Kantor Perpustakaan Kota Nusantara",
             data.jenisAnggota || null,
             role,
           ]
@@ -148,7 +146,7 @@ authRouter.post(
         const memberCode = await generateMemberCode(client, "", role);
         const updated = await client.query(
           `UPDATE users SET member_code = $1 WHERE id = $2
-           RETURNING id, nama_lengkap, email, username, nip, alamat, nomor_hp,
+           RETURNING id, nama_lengkap, email, username, nip, nomor_hp,
                      jenis_anggota, membership_type, role, status, member_code, created_at`,
           [memberCode, created.id]
         );

@@ -15,7 +15,6 @@ export interface User {
   email: string;
   username?: string;
   nip?: string;
-  alamat: string;
   nomorHP?: string;
   jenisAnggota?: string;
   membershipType?: "Umum" | "Pelajar" | "Premium";
@@ -32,7 +31,6 @@ export interface RegisterData {
   email: string;
   password: string;
   nomorHP: string;
-  alamat: string;
   jenisAnggota: string;
 }
 
@@ -43,14 +41,13 @@ export interface AdminRegisterData {
   password: string;
   role?: "admin" | "staff" | "petugasRak";
   nip: string;
-  alamat: string;
   nomorHP?: string;
 }
 
 type Result = { success: boolean; message: string; role?: UserRole };
 type ApiUser = {
   id: number | string; nama_lengkap: string; email: string; username?: string; nip?: string;
-  alamat?: string; nomor_hp?: string; jenis_anggota?: string;
+  nomor_hp?: string; jenis_anggota?: string;
   membership_type?: string; auth_token?: string; role: UserRole; status: UserStatus;
   member_code?: string;
 };
@@ -68,7 +65,7 @@ interface AuthContextType {
   rejectAdminRequest: (id: string) => Result;
   logout: () => void;
   changePassword: (currentPassword: string, newPassword: string) => Promise<Result>;
-  updateProfile: (data: { namaLengkap?: string; nomorHP?: string; alamat?: string }) => Promise<Result>;
+  updateProfile: (data: { namaLengkap?: string; nomorHP?: string }) => Promise<Result>;
   refreshUser: () => Promise<void>;
 }
 
@@ -77,7 +74,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 function toUser(raw: ApiUser): User {
   return {
     id: String(raw.id), namaLengkap: raw.nama_lengkap, email: raw.email,
-    username: raw.username, nip: raw.nip, alamat: raw.alamat ?? "",
+    username: raw.username, nip: raw.nip,
     nomorHP: raw.nomor_hp, jenisAnggota: raw.jenis_anggota,
     membershipType: raw.membership_type as User["membershipType"], memberCode: raw.member_code,
     authToken: raw.auth_token, role: raw.role, status: raw.status,
@@ -197,19 +194,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: result.success, message: result.message };
   };
 
-  const updateProfile = async (data: { namaLengkap?: string; nomorHP?: string; alamat?: string }): Promise<Result> => {
+  const updateProfile = async (data: { namaLengkap?: string; nomorHP?: string }): Promise<Result> => {
     if (!user) return { success: false, message: "Sesi tidak ditemukan." };
     const result = await authApi.updateProfile(user.id, {
       nama_lengkap: data.namaLengkap,
       nomor_hp: data.nomorHP,
-      alamat: data.alamat,
     });
     if (!result.success) return { success: false, message: result.message || "Gagal menyimpan profil." };
     saveUser({
       ...user,
       namaLengkap: data.namaLengkap ?? user.namaLengkap,
       nomorHP: data.nomorHP ?? user.nomorHP,
-      alamat: data.alamat ?? user.alamat,
     });
     return { success: true, message: result.message || "Profil berhasil disimpan." };
   };

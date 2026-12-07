@@ -13,7 +13,6 @@ import {
   Hash,
   Mail,
   Phone,
-  MapPin,
   Star,
   AlertCircle,
   LogOut,
@@ -82,7 +81,6 @@ export function Account() {
     namaLengkap: user?.namaLengkap ?? "",
     email: user?.email ?? "",
     nomorHP: user?.nomorHP ?? "",
-    alamat: user?.alamat ?? "",
   });
 
   const loadAccountData = async () => {
@@ -143,7 +141,6 @@ export function Account() {
     const result = await updateProfile({
       namaLengkap: formData.namaLengkap,
       nomorHP: formData.nomorHP,
-      alamat: formData.alamat,
     });
     if (!result.success) return;
     setEditMode(false);
@@ -234,7 +231,6 @@ export function Account() {
               { icon: User, label: "Nama Lengkap", key: "namaLengkap" },
               { icon: Mail, label: "Email", key: "email" },
               { icon: Phone, label: "Nomor HP", key: "nomorHP" },
-              { icon: MapPin, label: "Alamat", key: "alamat" },
             ].map(({ icon: Icon, label, key }) => (
               <div key={key} className="flex items-start gap-3">
                 <div className="w-9 h-9 bg-sky-50 rounded-xl flex items-center justify-center flex-shrink-0">
