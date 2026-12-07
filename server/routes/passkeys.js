@@ -64,6 +64,9 @@ passkeysRouter.post(
       "SELECT credential_id, transports FROM admin_passkeys WHERE user_id = $1",
       [req.user.id]
     );
+    if (existing.rowCount >= 3) {
+      return fail(res, "Maksimal 3 passkey per akun admin. Hapus passkey lama dulu.", 409);
+    }
     const { rpID } = relyingParty(req);
     const options = await generateRegistrationOptions({
       rpName: RP_NAME,
@@ -88,6 +91,15 @@ passkeysRouter.post(
   authenticate,
   asyncHandler(async (req, res) => {
     if (req.user.role !== "admin") return fail(res, "Akses administrator diperlukan.", 403);
+
+    // shortcut: cek batas tanpa lock; registrasi paralel bisa lolos sedikit, cukup untuk satu admin.
+    const count = await pool.query(
+      "SELECT COUNT(*)::int AS total FROM admin_passkeys WHERE user_id = $1",
+      [req.user.id]
+    );
+    if (count.rows[0].total >= 3) {
+      return fail(res, "Maksimal 3 passkey per akun admin. Hapus passkey lama dulu.", 409);
+    }
 
     const data = input(req);
     const challenge = await takeChallenge(String(data.challengeId || ""), req.user.id);
