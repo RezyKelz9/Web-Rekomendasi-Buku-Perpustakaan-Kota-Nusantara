@@ -38,3 +38,5 @@ Web perpus_digital.md
 
 # Vercel
 .vercel/
+.vercel
+.env*
