@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { authApi } from "../services/api";
+import { passkeyApi } from "../services/passkeyApi";
 import {
   broadcastLogout, clearSession, getSessionUser, onAuthBroadcast, saveSession,
 } from "../services/apiClient";
@@ -58,6 +59,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string, requiredRole?: "admin" | "member") => Promise<Result>;
+  loginWithPasskey: () => Promise<Result>;
   register: (data: RegisterData) => Promise<Result>;
   registerAdmin: (data: AdminRegisterData) => Promise<Result>;
   requestAdminAccess: (data: AdminRegisterData) => Promise<Result>;
@@ -151,6 +153,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: true, message: result.message ?? "Login berhasil.", role: nextUser.role };
   };
 
+  const loginWithPasskey = async (): Promise<Result> => {
+    const result = await passkeyApi.login();
+    if (!result.success || !result.user) {
+      return { success: false, message: result.message };
+    }
+    const nextUser = toUser(result.user);
+    saveUser(nextUser);
+    return { success: true, message: result.message, role: nextUser.role };
+  };
+
   const register = async (data: RegisterData): Promise<Result> => {
     const result = await authApi.register(data);
     return { success: result.success, message: result.message ?? "Registrasi gagal." };
@@ -208,6 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isAuthenticated: user?.status === "active",
         login,
+        loginWithPasskey,
         register,
         registerAdmin,
         requestAdminAccess,

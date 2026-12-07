@@ -26,7 +26,8 @@ export async function authenticate(req, res, next) {
   );
   const user = result.rows[0];
   if (!user) return fail(res, "Token tidak valid atau sesi telah berakhir.", 401);
-  if (user.role === "admin" && !isAdminDeviceAllowed(req)) {
+  // Sesi hasil passkey sudah terikat ke kredensial perangkat, jadi tidak butuh token perangkat.
+  if (user.role === "admin" && user.auth_token_method !== "passkey" && !isAdminDeviceAllowed(req)) {
     return fail(res, "Perangkat ini belum terdaftar untuk akses admin.", 403);
   }
   req.user = user;

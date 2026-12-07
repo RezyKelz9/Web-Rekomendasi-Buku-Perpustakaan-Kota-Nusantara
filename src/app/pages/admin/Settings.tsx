@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import { SlidersHorizontal, Shield, Users, Save, CheckCircle2, Heart, Clock } from "lucide-react";
+import { SlidersHorizontal, Shield, Users, Save, CheckCircle2, Heart, Clock, Fingerprint } from "lucide-react";
 import type { LibrarySettings } from "../../utils/loanUtils";
 import { DEFAULT_SETTINGS, settingsApi } from "../../services/settingsApi";
+import { passkeyApi, passkeysSupported } from "../../services/passkeyApi";
 
 export function AdminSettings() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [settings, setSettings] = useState<LibrarySettings>(DEFAULT_SETTINGS);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [passkeyMessage, setPasskeyMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +40,14 @@ export function AdminSettings() {
   };
 
   const formatRp = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
+
+  const handleRegisterPasskey = async () => {
+    setPasskeyLoading(true);
+    setPasskeyMessage(null);
+    const result = await passkeyApi.register();
+    setPasskeyMessage({ ok: result.success, text: result.message });
+    setPasskeyLoading(false);
+  };
 
   return (
     <div className="space-y-6">
@@ -290,6 +301,42 @@ export function AdminSettings() {
             </button>
           </div>
         </form>
+
+        <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="flex items-center gap-2 mb-1">
+            <Fingerprint size={18} className="text-blue-400" />
+            <h2 className="text-lg font-bold text-white">Keamanan Admin</h2>
+          </div>
+          <p className="text-slate-500 text-xs mb-4 ml-7">
+            Daftarkan passkey (Windows Hello, Touch ID, atau kunci perangkat) di tiap perangkat admin.
+            Setelah terdaftar, kamu bisa masuk lewat tombol "Masuk dengan Passkey" tanpa mengetik password.
+          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <button
+              type="button"
+              onClick={handleRegisterPasskey}
+              disabled={passkeyLoading || !passkeysSupported()}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-500 px-6 py-3.5 text-white font-bold hover:bg-blue-400 transition disabled:bg-blue-500/40"
+            >
+              {passkeyLoading ? (
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Fingerprint size={18} />
+                  Daftarkan Passkey di Perangkat Ini
+                </>
+              )}
+            </button>
+            {!passkeysSupported() && (
+              <span className="text-amber-400 text-xs">Browser/perangkat ini tidak mendukung passkey.</span>
+            )}
+          </div>
+          {passkeyMessage && (
+            <p className={`mt-3 text-sm ${passkeyMessage.ok ? "text-emerald-400" : "text-rose-400"}`}>
+              {passkeyMessage.text}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import { statsRouter } from "./routes/stats.js";
 import { activityRouter } from "./routes/activity.js";
 import { migrationRouter } from "./routes/migration.js";
 import { surveyRouter } from "./routes/survey.js";
+import { passkeysRouter } from "./routes/passkeys.js";
 
 const app = express();
 
@@ -70,6 +71,10 @@ const PHP_ALIASES = new Map([
   ["/api/survey", "/api/survey/index.php"],
   ["/api/tour-complete", "/api/survey/tour-complete.php"],
   ["/api/survey-results", "/api/survey/results.php"],
+  ["/api/passkey-register-options", "/api/passkeys/register-options.php"],
+  ["/api/passkey-register", "/api/passkeys/register.php"],
+  ["/api/passkey-login-options", "/api/passkeys/login-options.php"],
+  ["/api/passkey-login", "/api/passkeys/login.php"],
 ]);
 
 app.use((req, _res, next) => {
@@ -102,6 +107,7 @@ app.use("/api", statsRouter);
 app.use("/api", activityRouter);
 app.use("/api", migrationRouter);
 app.use("/api", surveyRouter);
+app.use("/api", passkeysRouter);
 
 app.use((_req, res) => {
   respond(res, { success: false, message: "Endpoint tidak ditemukan." }, 404);

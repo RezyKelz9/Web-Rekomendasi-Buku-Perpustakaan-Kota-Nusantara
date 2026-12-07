@@ -33,7 +33,10 @@ authRouter.post(
     }
 
     const token = generateToken();
-    await pool.query("UPDATE users SET auth_token = $1 WHERE id = $2", [token, user.id]);
+    await pool.query(
+      "UPDATE users SET auth_token = $1, auth_token_method = 'password' WHERE id = $2",
+      [token, user.id]
+    );
     const userData = { ...publicUser(user), auth_token: token };
     respond(res, {
       success: true,
@@ -177,7 +180,10 @@ authRouter.post(
   "/auth/logout.php",
   authenticate,
   asyncHandler(async (req, res) => {
-    await pool.query("UPDATE users SET auth_token = NULL WHERE id = $1", [req.user.id]);
+    await pool.query(
+      "UPDATE users SET auth_token = NULL, auth_token_method = NULL WHERE id = $1",
+      [req.user.id]
+    );
     respond(res, { success: true, message: "Logout berhasil." });
   })
 );

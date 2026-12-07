@@ -34,6 +34,9 @@ Restart API setelah ubah `.env`.
 
 - Tanpa fallback localStorage — semua data lewat API. (Pengecualian: token
   perangkat admin `perpus_admin_device` memang disimpan di localStorage browser.)
+- Admin bisa login dengan passkey (WebAuthn) setelah mendaftarkannya di halaman
+  Pengaturan. Sesi passkey tidak memerlukan token perangkat; login password tetap
+  memerlukannya.
 - Path API diakhiri `/index.php` (mis. `books/index.php`).
 - Frontend memanggil path API **tanpa ekstensi** (mis. `books`, `login`) karena
   Vercel memblokir `.php`. `server/app.js` memetakan alias ke route `.php` lama.

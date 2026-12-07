@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
-import { Shield, Eye, EyeOff, AlertTriangle } from "lucide-react";
+import { Shield, Eye, EyeOff, AlertTriangle, Fingerprint } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export function LoginAdmin() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, loginWithPasskey } = useAuth();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
   const currentYear = new Date().getFullYear();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,6 +37,18 @@ export function LoginAdmin() {
       }
       setLoading(false);
     }, 400);
+  };
+
+  const handlePasskey = async () => {
+    setError("");
+    setPasskeyLoading(true);
+    const result = await loginWithPasskey();
+    if (result.success && result.role === "admin") {
+      navigate("/admin");
+    } else {
+      setError(result.message);
+    }
+    setPasskeyLoading(false);
   };
 
   return (
@@ -81,6 +94,27 @@ export function LoginAdmin() {
                 {loading ? <span className="w-5 h-5 border-2 border-slate-900/30 border-t-white rounded-full animate-spin" /> : <><Shield size={18} /> Akses Panel Admin</>}
               </button>
             </form>
+
+            <div className="flex items-center gap-3 my-5">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="text-slate-600 text-xs">atau</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handlePasskey}
+              disabled={passkeyLoading || loading}
+              className="w-full border border-blue-500/40 text-blue-400 hover:bg-blue-500/10 disabled:opacity-40 font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors"
+            >
+              {passkeyLoading ? (
+                <span className="w-5 h-5 border-2 border-blue-500/30 border-t-blue-400 rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Fingerprint size={18} /> Masuk dengan Passkey
+                </>
+              )}
+            </button>
 
             <p className="text-center text-slate-500 text-sm mt-6">
               Belum memiliki akun admin?{" "}
