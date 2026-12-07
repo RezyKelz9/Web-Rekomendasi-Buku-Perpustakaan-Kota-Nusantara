@@ -31,6 +31,7 @@ import type { LoanRecord, LibrarySettings } from "../../utils/loanUtils";
 import { loanApi } from "../../services/loanApi";
 import { ratingApi } from "../../services/ratingApi";
 import { settingsApi } from "../../services/settingsApi";
+import { surveyApi } from "../../services/surveyApi";
 import { RatingWidget } from "../../components/RatingWidget";
 import { TransactionCode } from "../../components/TransactionCode";
 
@@ -49,6 +50,7 @@ export function Account() {
   const [settings, setSettings] = useState<LibrarySettings>(DEFAULT_SETTINGS);
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [historySearch, setHistorySearch] = useState("");
+  const [surveyResponded, setSurveyResponded] = useState(false);
 
   // Ubah Kata Sandi state
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -85,12 +87,14 @@ export function Account() {
 
   const loadAccountData = async () => {
     if (!user) return;
-    const [loans, librarySettings, ratingList] = await Promise.all([
+    const [loans, librarySettings, ratingList, surveyStatus] = await Promise.all([
       loanApi.list(user.id),
       settingsApi.fetch(),
       ratingApi.list(user.id),
+      surveyApi.status(),
     ]);
     setSettings(librarySettings);
+    setSurveyResponded(Boolean(surveyStatus?.responded));
     setActiveLoansData(loans.filter((loan) => loan.status === "Dipinjam" || loan.status === "Menunggu" || loan.status === "Dikembalikan"));
     setLoanHistory(loans.filter((loan) => loan.status === "Selesai" || loan.status === "Ditolak"));
     setRatings(
@@ -524,16 +528,23 @@ export function Account() {
             <p className="text-sky-500 text-sm mb-4">
               Bantu kami menilai kemudahan penggunaan aplikasi lewat 10 pertanyaan singkat.
             </p>
-            <button
-              onClick={() => navigate("/user/survey")}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-100 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
-            >
-              <span className="flex items-center gap-2">
-                <ClipboardCheck size={15} className="text-sky-500" />
-                Beri penilaian aplikasi
-              </span>
-              <span className="text-sky-400">→</span>
-            </button>
+            {surveyResponded ? (
+              <p className="flex items-center gap-2 text-emerald-700 text-sm">
+                <CheckCircle size={15} className="flex-shrink-0" />
+                Terima kasih telah memberikan penilaian terhadap aplikasi kami.
+              </p>
+            ) : (
+              <button
+                onClick={() => navigate("/user/survey")}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-100 text-sky-700 text-sm hover:bg-sky-50 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <ClipboardCheck size={15} className="text-sky-500" />
+                  Beri penilaian aplikasi
+                </span>
+                <span className="text-sky-400">→</span>
+              </button>
+            )}
           </div>
 
           <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-5">
