@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import type { Book, Category } from "../../data/libraryData";
 import { fetchCategories, fetchBooks, createCategory, updateCategory, deleteCategory } from "../../services/libraryApi";
+import { ratingApi } from "../../services/ratingApi";
+import { NO_RATING_LABEL, hasBookRating } from "../../utils/ratingUtils";
 
 /* ── helpers ── */
 const iconMap: Record<string, React.ElementType> = {
@@ -195,14 +197,20 @@ function DeleteConfirmModal({
 export function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
+  const [ratings, setRatings] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [editingCategory, setEditingCategory] = useState<Category | Omit<Category, "id"> | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
 
   const loadData = async () => {
-    const [categoryData, bookData] = await Promise.all([fetchCategories(), fetchBooks()]);
+    const [categoryData, bookData, ratingSummary] = await Promise.all([
+      fetchCategories(),
+      fetchBooks(),
+      ratingApi.summary(),
+    ]);
     setCategories(categoryData);
     setBooks(bookData);
+    setRatings(ratingSummary);
   };
 
   useEffect(() => {
@@ -322,7 +330,7 @@ export function AdminCategories() {
           const Icon = iconMap[cat.icon] ?? BookOpen;
           const booksInCat = getBooksInCategory(cat.id);
           const availableCount = booksInCat.filter((b) => b.available).length;
-          const topRated = [...booksInCat].sort((a, b) => b.rating - a.rating).slice(0, 3);
+          const topRated = [...booksInCat].sort((a, b) => (ratings[b.id] || 0) - (ratings[a.id] || 0)).slice(0, 3);
           const grad = gradients[cat.id] ?? defaultGradient;
 
           return (
@@ -380,8 +388,14 @@ export function AdminCategories() {
                         <BookMarked size={12} className="text-blue-400 flex-shrink-0" />
                         <p className="text-slate-300 text-xs truncate flex-1">{book.title}</p>
                         <div className="flex items-center gap-0.5">
-                          <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
-                          <span className="text-slate-400 text-xs">{book.rating}</span>
+                          {hasBookRating(ratings[book.id] || 0) ? (
+                            <>
+                              <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
+                              <span className="text-slate-400 text-xs">{ratings[book.id].toFixed(1)}</span>
+                            </>
+                          ) : (
+                            <span className="text-slate-500 text-[10px]">{NO_RATING_LABEL}</span>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -479,8 +493,14 @@ export function AdminCategories() {
                       <p className="text-white text-sm truncate" style={{ fontWeight: 600 }}>{book.title}</p>
                       <p className="text-slate-400 text-xs">{book.author} · {book.year}</p>
                       <div className="flex items-center gap-1 mt-0.5">
-                        <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
-                        <span className="text-slate-400 text-xs">{book.rating}</span>
+                        {hasBookRating(ratings[book.id] || 0) ? (
+                          <>
+                            <StarIcon size={10} className="text-yellow-400 fill-yellow-400" />
+                            <span className="text-slate-400 text-xs">{ratings[book.id].toFixed(1)}</span>
+                          </>
+                        ) : (
+                          <span className="text-slate-500 text-[10px]">{NO_RATING_LABEL}</span>
+                        )}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">

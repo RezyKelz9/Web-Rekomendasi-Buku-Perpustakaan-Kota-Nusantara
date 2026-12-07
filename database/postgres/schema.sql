@@ -60,7 +60,10 @@ CREATE TABLE IF NOT EXISTS books (
   description TEXT,
   publisher VARCHAR(150),
   recommended BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT books_shelf_position_format CHECK (
+    shelf_position IS NULL OR shelf_position ~ '^[A-Z]-(0[1-8])-(0[1-4])-(0[1-4])$'
+  )
 );
 
 CREATE TABLE IF NOT EXISTS loan_rules (

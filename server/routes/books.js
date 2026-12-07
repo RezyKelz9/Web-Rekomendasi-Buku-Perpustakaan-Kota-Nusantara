@@ -30,12 +30,29 @@ async function resolveCategoryId(client, code) {
   return result.rows[0].id;
 }
 
-async function resolveShelfId(client, code) {
+const SHELF_POSITION_PATTERN = /^[A-Z]-(0[1-8])-(0[1-4])-(0[1-4])$/;
+
+async function resolveShelf(client, code) {
   const value = normalizeText(code);
   if (!value) return null;
-  const result = await client.query("SELECT id FROM shelves WHERE kode = $1", [value]);
+  const result = await client.query("SELECT id, kode FROM shelves WHERE kode = $1", [value]);
   if (result.rowCount === 0) throw Object.assign(new Error("Rak tidak ditemukan."), { status: 422 });
-  return result.rows[0].id;
+  return result.rows[0];
+}
+
+function normalizeShelfPosition(value, shelf) {
+  const position = normalizeText(value).toUpperCase();
+  if (!position) return null;
+  if (!SHELF_POSITION_PATTERN.test(position)) {
+    throw Object.assign(
+      new Error("Posisi rak harus berformat C-01-02-04 (urutan rak 01-08, tinggi 01-04, baris 01-04)."),
+      { status: 422 }
+    );
+  }
+  if (shelf && !position.startsWith(`${shelf.kode}-`)) {
+    throw Object.assign(new Error("Jenis rak pada posisi tidak sesuai dengan rak yang dipilih."), { status: 422 });
+  }
+  return position;
 }
 
 async function assertIsbnAvailable(client, isbn, excludeId = null) {
@@ -84,7 +101,7 @@ booksRouter.post(
     try {
       const book = await withTransaction(async (client) => {
         const categoryId = await resolveCategoryId(client, data.categoryId);
-        const shelfId = await resolveShelfId(client, data.shelfId);
+        const shelf = await resolveShelf(client, data.shelfId);
         const isbn = normalizeIsbn(data.isbn);
         await assertIsbnAvailable(client, isbn);
 
@@ -98,8 +115,8 @@ booksRouter.post(
             String(data.title).trim(),
             String(data.author).trim(),
             categoryId,
-            shelfId,
-            normalizeText(data.shelfPosition),
+            shelf?.id ?? null,
+            normalizeShelfPosition(data.shelfPosition, shelf),
             normalizeText(data.cover),
             Number(data.rating || 0),
             Number(data.year || data.publishedYear || 0) || null,
@@ -138,7 +155,7 @@ booksRouter.put(
         if (existing.rowCount === 0) throw Object.assign(new Error("Buku tidak ditemukan."), { status: 404 });
 
         const categoryId = await resolveCategoryId(client, data.categoryId);
-        const shelfId = await resolveShelfId(client, data.shelfId);
+        const shelf = await resolveShelf(client, data.shelfId);
         const isbn = normalizeIsbn(data.isbn);
         await assertIsbnAvailable(client, isbn, id);
 
@@ -153,8 +170,8 @@ booksRouter.put(
             String(data.title || existing.rows[0].title).trim(),
             String(data.author || existing.rows[0].author).trim(),
             categoryId,
-            shelfId,
-            normalizeText(data.shelfPosition),
+            shelf?.id ?? null,
+            normalizeShelfPosition(data.shelfPosition, shelf),
             normalizeText(data.cover),
             Number(data.rating || 0),
             Number(data.year || data.publishedYear || 0) || null,

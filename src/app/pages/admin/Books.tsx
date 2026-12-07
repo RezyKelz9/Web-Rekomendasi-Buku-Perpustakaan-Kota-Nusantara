@@ -6,7 +6,9 @@ import {
 import type { Book, Category, Shelf } from "../../data/libraryData";
 import { fetchBooksFromApi, fetchCategories, fetchShelves, createBook, updateBook, deleteBook } from "../../services/libraryApi";
 import { loanApi } from "../../services/loanApi";
+import { ratingApi } from "../../services/ratingApi";
 import { BookStars } from "../../components/BookStars";
+import { NO_RATING_LABEL, hasBookRating } from "../../utils/ratingUtils";
 
 const emptyBook: Omit<Book, "id"> = {
   title: "",
@@ -26,6 +28,9 @@ const emptyBook: Omit<Book, "id"> = {
   recommended: false,
 };
 
+const numberOptions = (max: number) =>
+  Array.from({ length: max }, (_, i) => String(i + 1).padStart(2, "0"));
+
 /* ═══════════════════════════════════════════════════════════════
    AdminBookCard – identical visual language to user BookCard,
    with edit/delete controls layered on the hover overlay
@@ -35,6 +40,7 @@ function AdminBookCard({
   borrowCount,
   categoryName,
   shelfName,
+  rating,
   onEdit,
   onDelete,
 }: {
@@ -42,6 +48,7 @@ function AdminBookCard({
   borrowCount: number;
   categoryName?: string;
   shelfName?: string;
+  rating: number;
   onEdit: (b: Book) => void;
   onDelete: (b: Book) => void;
 }) {
@@ -102,8 +109,14 @@ function AdminBookCard({
         </p>
 
         <div className="flex items-center gap-1 pt-0.5">
-          <BookStars value={book.rating} size={10} />
-          <span className="text-slate-500 text-xs ml-1">{book.rating}</span>
+          {hasBookRating(rating) ? (
+            <>
+              <BookStars value={rating} size={10} />
+              <span className="text-slate-500 text-xs ml-1">{rating.toFixed(1)}</span>
+            </>
+          ) : (
+            <span className="text-slate-500 text-xs">{NO_RATING_LABEL}</span>
+          )}
         </div>
 
         {/* shelf info */}
@@ -148,7 +161,16 @@ function BookFormModal({
   onClose: () => void;
   onSave: (book: Book) => Promise<{ success: boolean; message?: string }>;
 }) {
-  const [form, setForm] = useState<Omit<Book, "id"> & { id?: string }>(initial);
+  const [form, setForm] = useState<Omit<Book, "id"> & { id?: string }>(() => {
+    const shelfId = initial.shelfId || shelves[0]?.id || "";
+    return {
+      ...initial,
+      shelfId,
+      shelfPosition: /^[A-Z]-\d{2}-\d{2}-\d{2}$/.test(initial.shelfPosition)
+        ? initial.shelfPosition
+        : `${shelfId}-01-01-01`,
+    };
+  });
   const [error, setError] = useState("");
   const isEdit = Boolean(initial.id);
 
@@ -156,6 +178,13 @@ function BookFormModal({
     setError("");
     setForm((f) => ({ ...f, [key]: value }));
   };
+
+  const positionMatch = /^[A-Z]-(\d{2})-(\d{2})-(\d{2})$/.exec(form.shelfPosition);
+  const rackNo = positionMatch?.[1] ?? "01";
+  const heightNo = positionMatch?.[2] ?? "01";
+  const rowNo = positionMatch?.[3] ?? "01";
+  const setPosition = (rack: string, height: string, row: string) =>
+    set("shelfPosition", `${form.shelfId}-${rack}-${height}-${row}`);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,7 +278,11 @@ function BookFormModal({
               </label>
               <select
                 value={form.shelfId}
-                onChange={(e) => set("shelfId", e.target.value)}
+                onChange={(e) => {
+                  const shelfId = e.target.value;
+                  set("shelfId", shelfId);
+                  set("shelfPosition", `${shelfId}-${rackNo}-${heightNo}-${rowNo}`);
+                }}
                 className="mt-1 w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
               >
                 {shelves.map((s) => (
@@ -258,16 +291,59 @@ function BookFormModal({
               </select>
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-slate-400 text-xs uppercase tracking-wide" style={{ fontWeight: 600 }}>
                 Posisi Rak
               </label>
-              <input
-                value={form.shelfPosition}
-                onChange={(e) => set("shelfPosition", e.target.value)}
-                placeholder="Contoh: A-01-03"
-                className="mt-1 w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white placeholder-slate-600 outline-none transition-colors"
-              />
+              <div className="grid grid-cols-4 gap-3 mt-1">
+                <div>
+                  <p className="text-slate-500 text-[11px] mb-1">Jenis</p>
+                  <input
+                    readOnly
+                    value={form.shelfId}
+                    className="w-full px-3 py-2.5 border-b-2 border-blue-500/30 bg-transparent text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <p className="text-slate-500 text-[11px] mb-1">Urutan (01-08)</p>
+                  <select
+                    value={rackNo}
+                    onChange={(e) => setPosition(e.target.value, heightNo, rowNo)}
+                    className="w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
+                  >
+                    {numberOptions(8).map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <p className="text-slate-500 text-[11px] mb-1">Tinggi (01-04)</p>
+                  <select
+                    value={heightNo}
+                    onChange={(e) => setPosition(rackNo, e.target.value, rowNo)}
+                    className="w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
+                  >
+                    {numberOptions(4).map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <p className="text-slate-500 text-[11px] mb-1">Baris (01-04)</p>
+                  <select
+                    value={rowNo}
+                    onChange={(e) => setPosition(rackNo, heightNo, e.target.value)}
+                    className="w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
+                  >
+                    {numberOptions(4).map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <p className="text-slate-500 text-xs mt-2">
+                Kode posisi: {form.shelfId}-{rackNo}-{heightNo}-{rowNo}
+              </p>
             </div>
 
             <div>
@@ -314,21 +390,6 @@ function BookFormModal({
                 min={0}
                 value={form.stock}
                 onChange={(e) => set("stock", Number(e.target.value))}
-                className="mt-1 w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
-              />
-            </div>
-
-            <div>
-              <label className="text-slate-400 text-xs uppercase tracking-wide" style={{ fontWeight: 600 }}>
-                Rating (0 – 5)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={5}
-                step={0.1}
-                value={form.rating}
-                onChange={(e) => set("rating", Number(e.target.value))}
                 className="mt-1 w-full px-3 py-2.5 border-b-2 border-blue-500/30 focus:border-blue-500 bg-transparent text-sm text-white outline-none transition-colors"
               />
             </div>
@@ -464,20 +525,23 @@ export function AdminBooks() {
   const [editingBook, setEditingBook] = useState<Book | (Omit<Book, "id">) | null>(null);
   const [deletingBook, setDeletingBook] = useState<Book | null>(null);
   const [borrowCounts, setBorrowCounts] = useState<Record<string, number>>({});
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [bookData, categoryData, shelfData, loans] = await Promise.all([
+      const [bookData, categoryData, shelfData, loans, ratingSummary] = await Promise.all([
         fetchBooksFromApi(),
         fetchCategories(),
         fetchShelves(),
         loanApi.list(),
+        ratingApi.summary(),
       ]);
       if (!active) return;
       setBooks(bookData ?? []);
       setCategories(categoryData);
       setShelves(shelfData);
+      setRatings(ratingSummary);
       setBorrowCounts(
         loans.reduce<Record<string, number>>((counts, loan) => {
           if (loan.status === "Dipinjam" || loan.status === "Menunggu") {
@@ -608,6 +672,7 @@ export function AdminBooks() {
               borrowCount={borrowCounts[book.id] || 0}
               categoryName={categories.find((c) => c.id === book.categoryId)?.name}
               shelfName={shelves.find((s) => s.id === book.shelfId)?.name}
+              rating={ratings[book.id] || 0}
               onEdit={setEditingBook}
               onDelete={setDeletingBook}
             />
