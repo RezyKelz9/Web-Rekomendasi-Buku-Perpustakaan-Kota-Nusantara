@@ -491,11 +491,11 @@ export function Books() {
           onClick={() => setSelectedBook(null)}
         >
           <div
-            className="bg-white w-full max-w-2xl max-h-[92vh] shadow-2xl flex flex-col max-sm:overflow-y-auto sm:h-[480px] sm:overflow-hidden"
+            className="bg-white w-full max-w-2xl max-h-[92vh] shadow-2xl flex flex-col sm:h-[480px] sm:overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal hero */}
-            <div className="flex flex-col sm:flex-row sm:flex-1 sm:min-h-0">
+            <div className="flex flex-col flex-1 min-h-0 max-sm:overflow-y-auto sm:flex-row">
               {/* Cover */}
               <div
                 className="sm:w-60 flex-shrink-0 bg-sky-50 relative max-sm:aspect-[3/4]"

@@ -289,7 +289,13 @@ export function MemberTour({
   const mobile = docWidth < 640;
   let tooltipStyle: CSSProperties;
   if (mobile) {
-    tooltipStyle = { left: 12, right: 12, bottom: 12 };
+    // Taruh kartu di sisi yang tidak menutupi target/aksi; langkah aksi butuh tombol di bawah.
+    const targetBelowHalf = rect
+      ? rect.top + rect.height / 2 > window.innerHeight / 2
+      : false;
+    tooltipStyle = step.requires || targetBelowHalf
+      ? { left: 12, right: 12, top: 12 }
+      : { left: 12, right: 12, bottom: 12 };
   } else if (step.target === '[data-tour="book-list"]') {
     // Tempel di kanan bawah agar tidak menutupi modal detail buku maupun baris kategori.
     tooltipStyle = { width: TOOLTIP_WIDTH, right: 16, bottom: 16 };
