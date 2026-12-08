@@ -365,23 +365,23 @@ export function MemberTour({
 
       <div
         style={tooltipStyle}
-        className="pointer-events-auto fixed z-[3] bg-white rounded-2xl shadow-2xl border border-sky-100 p-5 max-h-[80vh] overflow-y-auto"
+        className="pointer-events-auto fixed z-[3] bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-sky-100 p-3 sm:p-5 max-h-[55vh] sm:max-h-[80vh] overflow-y-auto"
       >
         <div className="flex items-center gap-2 text-sky-600">
           <Compass size={16} />
-          <span className="text-xs uppercase tracking-widest" style={{ fontWeight: 700 }}>
+          <span className="text-[10px] sm:text-xs uppercase tracking-widest" style={{ fontWeight: 700 }}>
             Langkah {index + 1} dari {steps.length}
           </span>
         </div>
 
-        <div aria-live="polite" className="mt-3">
-          <h2 className="text-sky-900 text-lg" style={{ fontWeight: 700 }}>
+        <div aria-live="polite" className="mt-2 sm:mt-3">
+          <h2 className="text-sky-900 text-base sm:text-lg" style={{ fontWeight: 700 }}>
             {step.title}
           </h2>
-          <p className="text-slate-500 text-sm leading-relaxed mt-1.5">{step.body}</p>
+          <p className="text-slate-500 text-xs sm:text-sm leading-snug sm:leading-relaxed mt-1 sm:mt-1.5">{step.body}</p>
         </div>
 
-        <div className="mt-4 h-1.5 bg-sky-100 rounded-full overflow-hidden">
+        <div className="mt-2.5 sm:mt-4 h-1 sm:h-1.5 bg-sky-100 rounded-full overflow-hidden">
           <div
             className="h-full bg-sky-500 transition-all"
             style={{ width: `${((index + 1) / steps.length) * 100}%` }}
@@ -389,7 +389,7 @@ export function MemberTour({
         </div>
 
         {!taskDone && (
-          <div className="mt-3 flex items-center gap-2 text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2">
+          <div className="mt-2 sm:mt-3 flex items-center gap-2 text-[11px] sm:text-xs text-amber-700 bg-amber-50 rounded-lg sm:rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2">
             <Loader2 size={14} className="animate-spin flex-shrink-0" />
             {step.requires === "rated"
               ? "Menunggu rating diberikan..."
@@ -401,11 +401,11 @@ export function MemberTour({
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between gap-2">
+        <div className="mt-3 sm:mt-5 flex items-center justify-between gap-2">
           <button
             onClick={() => setIndex((value) => value - 1)}
             disabled={index === 0 || finishing}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm text-sky-700 border border-sky-200 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm text-sky-700 border border-sky-200 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             style={{ fontWeight: 600 }}
           >
             <ChevronLeft size={16} />
@@ -417,7 +417,7 @@ export function MemberTour({
               <button
                 onClick={() => void finish(false)}
                 disabled={finishing || !taskDone}
-                className="px-3 py-2 rounded-xl text-sm text-sky-700 hover:bg-sky-50 disabled:opacity-40 transition-colors"
+                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm text-sky-700 hover:bg-sky-50 disabled:opacity-40 transition-colors"
                 style={{ fontWeight: 600 }}
               >
                 Nanti
@@ -425,7 +425,7 @@ export function MemberTour({
               <button
                 onClick={() => void finish(true)}
                 disabled={finishing || !taskDone}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
+                className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
                 style={{ fontWeight: 700 }}
               >
                 <ClipboardCheck size={16} />
@@ -436,7 +436,7 @@ export function MemberTour({
             <button
               onClick={() => setIndex((value) => value + 1)}
               disabled={finishing || !taskDone}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-60 transition-colors"
               style={{ fontWeight: 700 }}
             >
               Lanjut
