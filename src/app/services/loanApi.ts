@@ -87,7 +87,6 @@ export const loanApi = {
     userName?: string;
     userType?: string;
     isFavorite?: boolean;
-    tour?: boolean;
   }): Promise<LoanRecord | null> {
     const res = await apiClient.post<ApiLoan>("loans", data);
     return res.success && res.data ? toLoanRecord(res.data) : null;

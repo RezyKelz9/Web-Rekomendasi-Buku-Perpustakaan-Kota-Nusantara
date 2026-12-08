@@ -560,7 +560,6 @@ export function Layout() {
                           userName: user.namaLengkap,
                           userType: user.jenisAnggota || "Umum",
                           isFavorite: b.recommended,
-                          tour: Boolean(surveyStatus && !surveyStatus.tourCompleted),
                         })
                       )
                     );

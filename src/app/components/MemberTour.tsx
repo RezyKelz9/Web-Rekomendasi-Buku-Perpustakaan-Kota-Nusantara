@@ -72,11 +72,11 @@ const BASE_STEPS: Step[] = [
     route: "/user/account?tab=loans",
     target: '[data-tour="return-book"]',
     title: "Kembalikan buku",
-    body: "Buka tab Pinjaman Aktif, lalu tekan Kembalikan Buku pada pinjamanmu. Lanjut aktif setelah pengembalian benar-benar tercatat di server.",
+    body: "Buka tab Pinjaman Aktif, lalu tekan Kembalikan Buku pada pinjamanmu. Pengembalian pertamamu saat tur langsung diterima tanpa menunggu admin, jadi bisa lanjut memberi rating.",
     requires: "returned",
   },
   {
-    route: "/user/account?tab=loans",
+    route: "/user/account?tab=history",
     target: '[data-tour="rate-book"]',
     title: "Beri rating",
     body: "Beri rating 1–5 bintang untuk buku yang baru kamu kembalikan. Rating membantu anggota lain menemukan buku yang cocok. Lanjut aktif setelah rating tersimpan.",
@@ -145,13 +145,18 @@ export function MemberTour({
   const step = steps[Math.min(index, steps.length - 1)];
   const isLast = index === steps.length - 1;
 
-  // Tur mengunci halaman; query di halaman yang sama tetap bebas (mis. filter kategori).
+  // Tur mengunci halaman; langkah yang butuh tab tertentu juga mengunci query-nya.
   useEffect(() => {
     if (finishing) return;
-    if (location.pathname !== step.route.split("?")[0]) {
+    const [path, query] = step.route.split("?");
+    const targetSearch = query ? `?${query}` : "";
+    if (
+      location.pathname !== path ||
+      (targetSearch && location.search !== targetSearch)
+    ) {
       navigate(step.route, { replace: true });
     }
-  }, [location.pathname, step.route, navigate, finishing]);
+  }, [location.pathname, location.search, step.route, navigate, finishing]);
 
   useEffect(() => {
     onOpenCart(Boolean(step.openCart));

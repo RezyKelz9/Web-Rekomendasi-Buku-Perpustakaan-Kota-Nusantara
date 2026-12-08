@@ -52,6 +52,13 @@ export function Account() {
   const [historySearch, setHistorySearch] = useState("");
   const [surveyResponded, setSurveyResponded] = useState(false);
 
+  // Tur mengubah query tab; ikuti agar langkah rating membuka Riwayat.
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "loans") setActiveTab("Pinjaman Aktif");
+    else if (tab === "history") setActiveTab("Riwayat");
+  }, [searchParams]);
+
   // Ubah Kata Sandi state
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [pwForm, setPwForm] = useState({ current: "", newPw: "", confirm: "" });

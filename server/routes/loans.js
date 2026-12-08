@@ -131,9 +131,9 @@ loansRouter.post(
               throw Object.assign(new Error("Anda sudah meminjam buku ini."), { status: 422 });
             }
 
-            // Pinjaman pertama selama tur langsung disetujui agar bisa dikembalikan di langkah tur.
+            // Pinjaman pertama anggota baru langsung disetujui agar tur bisa memakai buku nyata.
             let status = "Menunggu";
-            if (data.tour && !req.user.tour_completed_at) {
+            if (userId === req.user.id && !req.user.tour_completed_at) {
               await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
               const previous = await client.query(
                 "SELECT COUNT(*)::int AS total FROM loans WHERE user_id = $1",
@@ -226,11 +226,13 @@ loansRouter.put(
           }
           const computedFine = await calculateServerFine(client, current);
           const paymentStatus = computedFine > 0 ? "unpaid" : "paid";
+          // Anggota baru: pengembalian tanpa denda langsung diterima agar tur lanjut ke rating & survei.
+          const settled = !isAdmin && !req.user.tour_completed_at && computedFine === 0;
           await client.query(
             `UPDATE loans
-             SET status = 'Dikembalikan', returned_at = NOW(), fine = $1, payment_status = $2
-             WHERE id = $3`,
-            [computedFine, paymentStatus, id]
+             SET status = $1, returned_at = NOW(), fine = $2, payment_status = $3
+             WHERE id = $4`,
+            [settled ? "Selesai" : "Dikembalikan", computedFine, paymentStatus, id]
           );
           await logActivity(client, req.user, "Peminjaman", "Kembalikan", "Mengembalikan buku");
         } else if (action === "pay") {
