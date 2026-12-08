@@ -602,7 +602,10 @@ export function Books() {
             <div data-tour="borrow" className="border-t border-sky-50 px-6 py-4 flex gap-3 shrink-0 bg-white">
               {selectedBook.available ? (
                 <button
-                  onClick={() => addToBookshelf(selectedBook)}
+                  onClick={() => {
+                    addToBookshelf(selectedBook);
+                    setSelectedBook(null);
+                  }}
                   className="flex-1 bg-sky-600 text-white py-3 text-sm tracking-widest hover:bg-sky-700 transition-colors"
                   style={{ fontWeight: 700, letterSpacing: "0.1em" }}
                 >
