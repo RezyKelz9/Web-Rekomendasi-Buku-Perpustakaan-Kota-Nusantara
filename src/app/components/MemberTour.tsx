@@ -115,6 +115,7 @@ export function MemberTour({
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [centered, setCentered] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [returnedStatus, setReturnedStatus] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const autoAdvanced = useRef(false);
 
@@ -144,19 +145,24 @@ export function MemberTour({
 
   const step = steps[Math.min(index, steps.length - 1)];
   const isLast = index === steps.length - 1;
+  // Pengembalian berbayar tetap di tab Pinjaman Aktif; yang lunas pindah ke Riwayat.
+  const stepRoute =
+    step.target === '[data-tour="rate-book"]' && returnedStatus !== "Selesai"
+      ? "/user/account?tab=loans"
+      : step.route;
 
   // Tur mengunci halaman; langkah yang butuh tab tertentu juga mengunci query-nya.
   useEffect(() => {
     if (finishing) return;
-    const [path, query] = step.route.split("?");
+    const [path, query] = stepRoute.split("?");
     const targetSearch = query ? `?${query}` : "";
     if (
       location.pathname !== path ||
       (targetSearch && location.search !== targetSearch)
     ) {
-      navigate(step.route, { replace: true });
+      navigate(stepRoute, { replace: true });
     }
-  }, [location.pathname, location.search, step.route, navigate, finishing]);
+  }, [location.pathname, location.search, stepRoute, navigate, finishing]);
 
   useEffect(() => {
     onOpenCart(Boolean(step.openCart));
@@ -189,7 +195,11 @@ export function MemberTour({
           done = ratings.some((rating) => `LOAN-${rating.loan_id}` === returned.id);
         }
       } else if (step.requires === "returned") {
-        done = loans.some((loan) => loan.status === "Dikembalikan" || loan.status === "Selesai");
+        const returned = loans.find(
+          (loan) => loan.status === "Dikembalikan" || loan.status === "Selesai"
+        );
+        done = Boolean(returned);
+        if (returned) setReturnedStatus(returned.status);
       } else {
         done = loans.length > 0;
       }
