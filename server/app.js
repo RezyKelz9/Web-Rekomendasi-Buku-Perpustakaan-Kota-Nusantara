@@ -61,6 +61,7 @@ const PHP_ALIASES = new Map([
   ["/api/shelves", "/api/shelves/index.php"],
   ["/api/loans", "/api/loans/index.php"],
   ["/api/ratings", "/api/ratings/index.php"],
+  ["/api/ratings-summary", "/api/ratings/summary.php"],
   ["/api/settings", "/api/settings/index.php"],
   ["/api/loan-rules", "/api/loan-rules/index.php"],
   ["/api/stats", "/api/stats/index.php"],
